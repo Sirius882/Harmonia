@@ -1,0 +1,220 @@
+{
+  "sources": [
+    {
+      "kind": "github-release",
+      "repo": "dashdogy/MFG-Unlocker",
+      "url": "https://github.com/dashdogy/MFG-Unlocker/releases",
+      "last_watch": {
+        "checked_at": "2026-12-03T12:00:00.627000+00:00",
+        "release": {
+          "id": "tag:github.com,2008:Repository/1350762381/v1.7.3",
+          "updated_at": "2026-12-03T06:29:41Z"
+        }
+      }
+    },
+    {
+      "kind": "github-release",
+      "repo": "farion1231/cc-switch",
+      "url": "https://github.com/farion1231/cc-switch/releases",
+      "last_watch": {
+        "checked_at": "2026-12-18T00:00:02.624000+00:00",
+        "release": {
+          "id": "tag:github.com,2008:Repository/1031912724/v4.0.57",
+          "updated_at": "2026-12-17T14:01:56Z"
+        }
+      }
+    },
+    {
+      "kind": "github-release",
+      "repo": "Niko1221/Strata",
+      "url": "https://github.com/Niko1221/Strata/releases",
+      "last_watch": {
+        "checked_at": "2026-12-18T12:00:01.251000+00:00",
+        "release": {
+          "id": "tag:github.com,2008:Repository/1385946301/v0.2.34",
+          "updated_at": "2026-12-18T07:00:04Z"
+        }
+      }
+    },
+    {
+      "kind": "github-release",
+      "repo": "openai/codex",
+      "url": "https://github.com/openai/codex/releases",
+      "last_watch": {
+        "checked_at": "2026-12-18T00:00:02.624000+00:00",
+        "release": {
+          "id": "tag:github.com,2008:Repository/965415649/rust-v0.180.0-alpha.3",
+          "updated_at": "2026-12-17T21:45:47Z"
+        }
+      }
+    },
+    {
+      "kind": "github-release",
+      "repo": "3zwr1/AMD-NR---OptiScaler",
+      "url": "https://github.com/3zwr1/AMD-NR---OptiScaler/releases",
+      "last_watch": {
+        "checked_at": "2026-12-12T12:00:01.835000+00:00",
+        "release": {
+          "id": "tag:github.com,2008:Repository/1377811021/linux-alpha5",
+          "updated_at": "2026-12-11T22:49:26Z"
+        }
+      }
+    },
+    {
+      "kind": "github-release",
+      "repo": "MatheusGViana/dlss-5-amd-project",
+      "url": "https://github.com/MatheusGViana/dlss-5-amd-project/releases",
+      "last_watch": {
+        "checked_at": "2026-11-12T12:56:41.476852+00:00",
+        "release": {
+          "id": "tag:github.com,2008:Repository/1359917523/1.7.3",
+          "updated_at": "2026-09-09T02:54:18Z"
+        }
+      }
+    },
+    {
+      "kind": "github-release",
+      "repo": "optiscaler/OptiScaler",
+      "url": "https://github.com/optiscaler/OptiScaler/releases",
+      "last_watch": {
+        "checked_at": "2026-12-09T00:00:03.456000+00:00",
+        "release": {
+          "id": "tag:github.com,2008:Repository/728625849/nightly",
+          "updated_at": "2026-12-08T21:00:40Z"
+        }
+      }
+    },
+    {
+      "kind": "github-release",
+      "repo": "danielblnc/DLSS-NR-on-AMD",
+      "url": "https://github.com/danielblnc/DLSS-NR-on-AMD/releases",
+      "last_watch": {
+        "checked_at": "2026-11-19T12:00:01.005000+00:00",
+        "release": {
+          "id": "tag:github.com,2008:Repository/1355366032/v0.9.0",
+          "updated_at": "2026-11-18T07:34:12Z"
+        }
+      }
+    },
+    {
+      "kind": "github-release",
+      "repo": "Alchyr/BaseLib-StS2",
+      "url": "https://github.com/Alchyr/BaseLib-StS2/releases",
+      "last_watch": {
+        "checked_at": "2026-12-13T12:00:01.671000+00:00",
+        "release": {
+          "id": "tag:github.com,2008:Repository/1173750942/v3.4.10",
+          "updated_at": "2026-12-13T10:00:03Z"
+        }
+      }
+    },
+    {
+      "kind": "github-release",
+      "repo": "Leonxlnx/taste-skill",
+      "url": "https://github.com/Leonxlnx/taste-skill/releases",
+      "last_watch": {
+        "checked_at": "2026-12-18T00:00:02.624000+00:00",
+        "release": {
+          "id": "tag:github.com,2008:Repository/1162099055/v2.6.0",
+          "updated_at": "2026-12-17T20:32:50Z"
+        }
+      }
+    },
+    {
+      "kind": "github-release",
+      "repo": "SilentNightSound/GIMI-Package",
+      "url": "https://github.com/SilentNightSound/GIMI-Package/releases",
+      "last_watch": {
+        "checked_at": "2026-11-12T12:56:41.476852+00:00",
+        "release": {
+          "id": "tag:github.com,2008:Repository/891779331/v8.9.4",
+          "updated_at": "2026-11-09T22:34:13Z"
+        }
+      }
+    },
+    {
+      "kind": "github-release",
+      "repo": "hiroi-sora/Umi-OCR",
+      "url": "https://github.com/hiroi-sora/Umi-OCR/releases",
+      "last_watch": {
+        "checked_at": "2026-11-12T12:56:41.476852+00:00",
+        "release": {
+          "id": "tag:github.com,2008:Repository/474839179/v2.1.5",
+          "updated_at": "2025-03-26T15:35:50Z"
+        }
+      }
+    },
+    {
+      "kind": "github-release",
+      "repo": "RVC-Project/Retrieval-based-Voice-Conversion-WebUI",
+      "url": "https://github.com/RVC-Project/Retrieval-based-Voice-Conversion-WebUI/releases",
+      "last_watch": {
+        "checked_at": "2026-11-12T12:56:41.476852+00:00",
+        "release": {
+          "id": "tag:github.com,2008:Repository/619521008/2.3.260718",
+          "updated_at": "2026-08-03T14:48:35Z"
+        }
+      }
+    },
+    {
+      "kind": "github-release",
+      "repo": "clshortfuse/renodx",
+      "url": "https://github.com/clshortfuse/renodx/releases",
+      "last_watch": {
+        "checked_at": "2026-11-12T12:56:41.476852+00:00",
+        "release": {
+          "id": "tag:github.com,2008:Repository/753163587/snapshot",
+          "updated_at": "2026-11-12T05:08:40Z"
+        }
+      }
+    },
+    {
+      "kind": "github-release",
+      "repo": "thebookisclosed/ViVe",
+      "url": "https://github.com/thebookisclosed/ViVe/releases",
+      "last_watch": {
+        "checked_at": "2026-11-12T12:56:41.476852+00:00",
+        "release": {
+          "id": "tag:github.com,2008:Repository/209623885/v0.3.4",
+          "updated_at": "2025-03-10T19:04:59Z"
+        }
+      }
+    },
+    {
+      "kind": "github-release",
+      "repo": "SilentNightSound/GI-Model-Importer",
+      "url": "https://github.com/SilentNightSound/GI-Model-Importer/releases",
+      "last_watch": {
+        "checked_at": "2026-11-12T12:56:41.476852+00:00",
+        "release": {
+          "id": "tag:github.com,2008:Repository/504561963/v7.0",
+          "updated_at": "2023-05-07T01:36:03Z"
+        }
+      }
+    },
+    {
+      "kind": "github-release",
+      "repo": "babalae/better-genshin-impact",
+      "url": "https://github.com/babalae/better-genshin-impact/releases",
+      "last_watch": {
+        "checked_at": "2026-12-10T00:00:00.559000+00:00",
+        "release": {
+          "id": "tag:github.com,2008:Repository/683560668/0.68.0",
+          "updated_at": "2026-12-09T12:27:17Z"
+        }
+      }
+    },
+    {
+      "kind": "github-release",
+      "repo": "RVC-Boss/GPT-SoVITS",
+      "url": "https://github.com/RVC-Boss/GPT-SoVITS/releases",
+      "last_watch": {
+        "checked_at": "2026-11-25T12:00:04.065000+00:00",
+        "release": {
+          "id": "tag:github.com,2008:Repository/1468768600/20250606v2pro",
+          "updated_at": "2025-06-06T02:30:17Z"
+        }
+      }
+    }
+  ]
+}

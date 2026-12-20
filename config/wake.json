@@ -1,0 +1,18 @@
+{
+  "enabled": true,
+  "tickMinutes": 10,
+  "boredomPerTick": 0.5,
+  "boredomMax": 10,
+  "diceBase": 0.10,
+  "diceSlope": 0.05,
+  "minGapMinutes": 35,
+  "minSilenceMinutes": 15,
+  "quietStartHour": 23,
+  "quietEndHour": 7,
+  "allowBrowse": true,
+  "allowGroup": true,
+  "maxPrivatePerDay": 3,
+  "maxGroupPerDay": 3,
+  "maxOpenLoops": 15,
+  "maxDiaryEntries": 60
+}

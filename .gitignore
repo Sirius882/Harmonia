@@ -1,0 +1,44 @@
+# Local secrets, environment config, personal identities and credentials
+config/.env
+config/.env.*
+!config/.env.example
+config/local-identities.json
+.credentials.*
+*.pem
+*.key
+*.pfx
+
+# Conversation logs, auth state, long-term memory, stickers and private runtime data
+runtime/
+memory/
+research/
+artifacts/
+assets/stickers/
+
+# Ephemeral timely-search caches and fetched daily news (cleared daily at 12:00)
+skills/timely-search/.cache/
+skills/timely-search/docs/
+
+# Local caches, temp files, logs, Python bytecode and OS metadata
+.cache/
+temp/
+logs/
+*.log
+*.tmp
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.db
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Installed dependencies and vendored upstream repos/venvs/models/runtime auth
+# (upstream sources and versions are tracked in vendor-sources.json)
+node_modules/
+vendor/
+
+# Local validation log
+VALIDATION.md

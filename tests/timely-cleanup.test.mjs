@@ -1,0 +1,34 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { copyFile, mkdir, mkdtemp, readFile, readdir, rm, rmdir, symlink, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { CACHE, ROOT } from '../lib/config.mjs';
+
+test('daily cleanup clears only skill cache/docs, preserves directories and never traverses junctions', async t => {
+  const fixture = await mkdtemp(path.join(CACHE, 'timely-cleanup-'));
+  t.after(() => rm(fixture, { recursive: true, force: true }));
+  const skill = path.join(fixture, 'skill');
+  await mkdir(path.join(skill, '.cache/nested'), { recursive: true });
+  await mkdir(path.join(skill, 'docs'), { recursive: true });
+  const outside = path.join(fixture, 'outside');
+  await mkdir(outside);
+  await writeFile(path.join(outside, 'keep.txt'), 'outside');
+  await writeFile(path.join(skill, '.cache/nested/[test].txt'), 'cache');
+  await writeFile(path.join(skill, 'docs/.hidden'), 'docs');
+  await writeFile(path.join(skill, 'undaily.json'), 'persistent');
+  await symlink(outside, path.join(skill, 'docs/junction'), 'junction');
+  const script = path.join(skill, 'cleanup.ps1');
+  await copyFile(path.join(ROOT, 'skills/timely-search/cleanup.ps1'), script);
+  const run = () => spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', script], { encoding: 'utf8', windowsHide: true });
+  const result = run();
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(await readdir(path.join(skill, '.cache')), []);
+  assert.deepEqual(await readdir(path.join(skill, 'docs')), []);
+  assert.equal(await readFile(path.join(outside, 'keep.txt'), 'utf8'), 'outside');
+  assert.equal(await readFile(path.join(skill, 'undaily.json'), 'utf8'), 'persistent');
+  await rmdir(path.join(skill, '.cache'));
+  await symlink(outside, path.join(skill, '.cache'), 'junction');
+  assert.notEqual(run().status, 0, 'A redirected cleanup root must be rejected');
+  assert.equal(await readFile(path.join(outside, 'keep.txt'), 'utf8'), 'outside');
+});

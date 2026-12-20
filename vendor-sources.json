@@ -1,0 +1,90 @@
+{
+  "checkedAt": "2026-10-30",
+  "repositories": [
+    {
+      "name": "dsh-memewiki",
+      "url": "https://github.com/thawline/dsh-memewiki.git",
+      "commit": "588ec315a3c231e38e59ee00a79316d8eea2b3cb"
+    },
+    {
+      "name": "qq-bridge",
+      "url": "https://github.com/Derpyu520/qq-bridge.git",
+      "commit": "6455d606c09d5c783f788b27ef93b5d58df9fb99"
+    },
+    {
+      "name": "codex-qq-bot",
+      "url": "https://github.com/gl813788-byte/codex-qq-bot.git",
+      "commit": "33a40ec7822f64846c2932af11ef014813198d09"
+    },
+    {
+      "name": "wechat-bridge",
+      "url": "https://github.com/gtaifu/dsh-wechat-bridge.git",
+      "commit": "425f5d221065f953eba75190d935576bdfb6e55d"
+    },
+    {
+      "name": "snowluma-source",
+      "url": "https://github.com/SnowLuma/SnowLuma.git",
+      "commit": "8ffd314260e9e2b6967eeca494d87aa5be046c34"
+    }
+  ],
+  "snowluma": {
+    "version": "2.2.1",
+    "releaseUrl": "https://github.com/SnowLuma/SnowLuma/releases/tag/v2.2.1",
+    "asset": "SnowLuma-v2.2.1-win-x64.zip",
+    "sha256": "09A3FBBF42EA805C4D61B5E67BEC2A46EF341FA803F211D78C40796CB7F535DC"
+  },
+  "protocolReferences": {
+    "wechatBridge": "2.4.6",
+    "tencentWeixinNpm": "2.4.10",
+    "tencentWeixinCliNpm": "2.1.4"
+  },
+  "features": {
+    "checkedAt": "2026-11-05",
+    "sharp": {
+      "version": "0.35.5",
+      "integration": "native libvips image preprocessing"
+    },
+    "ffmpeg": {
+      "version": "9.0.2",
+      "integration": "existing global installation"
+    }
+  },
+  "bilibiliAiBot": {
+    "version": "2.3.3",
+    "repository": "https://github.com/chenluQwQ/astrbot_plugin_bilibili_ai_bot.git",
+    "revision": "853a7dbe12092eae073c89c6f405a9d5010bddca",
+    "destination": "bilibili-ai-bot"
+  },
+  "livingMemory": {
+    "engine": {
+      "version": "2.10.0",
+      "url": "https://codeload.github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory/zip/refs/tags/2.10.0",
+      "sha256": "923DBE0579B6876F4A02ADF1ACFACA5EAC24357B0F4B2AE638BF646CDD457266",
+      "archiveRoot": "astrbot_plugin_livingmemory-2.10.0",
+      "destination": "livingmemory-upstream"
+    },
+    "embedding": {
+      "model": "BAAI/bge-small-zh-v1.5",
+      "repository": "Qdrant/bge-small-zh-v1.5",
+      "revision": "46fbe35fd4374a00fee7de77dfddaeb6dd6a2c59",
+      "downloadRoot": "https://hf-mirror.com/Qdrant/bge-small-zh-v1.5/resolve/46fbe35fd4374a00fee7de77dfddaeb6dd6a2c59",
+      "files": {
+        "config.json": "9088751D39ABBF86EC3D19FFCA92AD62AD19075F7E59712E6C71217FA125D1D3",
+        "model_optimized.onnx": "1294EA4B6331115A353D81F96B85E8C8D7FDCC284453D5B2FAB5B016230AAD38",
+        "ort_config.json": "97E78D1D21C2EB719E865B018F17915DF6A12ED987446EB7F3F3A783A5AFB1E1",
+        "README.md": "D8D7A46D41A1A37FE4F0A5F637BF55C649310185329127D8A2204632E480BE17",
+        "special_tokens_map.json": "B6D346BE366A7D1D48332DBC9FDF3BF8960B5D879522B7799DDBA59E76237EE3",
+        "tokenizer.json": "48CEA5D44424912A6FD1EA647BF4FE50B55AB8B1E5879C3275F80E339E8FAE26",
+        "tokenizer_config.json": "E6F3B96DB926A37D4039995FBF5AD17DE158DFB8F6343D607E4DBAAD18D75F5A",
+        "vocab.txt": "45BBAC6B341C319ADC98A532532882E91A9CEFC0329AA57BAC9AE761C27B291C"
+      }
+    },
+    "astrBotStorage": {
+      "version": "4.29.0",
+      "url": "https://codeload.github.com/AstrBotDevs/AstrBot/zip/refs/tags/v4.29.0",
+      "sha256": "8FC0F385366DB906DF963127AABAE69ACB53635475E2AF34A3E95676C207E280",
+      "archiveRoot": "AstrBot-4.29.0",
+      "destination": "livingmemory-astrbot"
+    }
+  }
+}
