@@ -38,7 +38,7 @@ export async function createAgyTools(config, { schedules, news, wake, getBilibot
       const result = await web.fetch({ url }, signal);
       return { url: result.url, text: result.body?.content, truncated: result.truncated };
     }),
-    make('bili_watch', '只读 B 站。必填 command（view/peek/asr/frames/search/text/sub/comments/danmaku/hot/ocr/sheet/substrip/bangumi-*/watch-history 等）；读取视频传 bv（不是 bvid）；search 传 keyword；看最近 B 站记录用 command="watch-history"（可选 keyword、head）；无字幕或需全文时用 command="text" 或 "asr" 并传 full:true；frames 用 at 返回采样画面。复杂选项先读 bili-watch 技能。', BILI_WATCH_PARAMETERS, ['command'], async (args, turn) => {
+    make('bili_watch', '只读 B 站。必填 command（view/peek/asr/frames/search/text/sub/comments/danmaku/hot/ocr/sheet/substrip/bangumi-*/watch-history 等）；读取视频传 bv（不是 bvid）；search 传 keyword；看最近 B 站记录用 command="watch-history"（可选 keyword、head）；无字幕或需全文时用 command="text" 或 "asr" 并传 full:true；frames 用 at 返回采样画面路径（返回画面文件路径时请调用 read_file 查看高清图片）。复杂选项先读 bili-watch 技能。', BILI_WATCH_PARAMETERS, ['command'], async (args, turn) => {
       if (args.command === 'watch-history') {
         const bilibot = getBilibot?.();
         if (!bilibot?.watchHistory) return [{ type: 'text', text: 'B站 AI Bot 观看记录当前不可用。' }];
@@ -56,6 +56,19 @@ export async function createAgyTools(config, { schedules, news, wake, getBilibot
       const result = await readBili(args, turn?.signal);
       const rawText = `${result.ok === false ? '读取未完全成功。\n' : ''}${result.text}`;
       const body = result.ok === false ? rawText : (wake?.observeBiliWatch?.(turn?.sessionId, args, rawText) ?? rawText);
+      if (turn?.allowImage && Array.isArray(result.files) && result.files.length) {
+        const registered = [];
+        for (const file of result.files) {
+          if (await turn.allowImage(file)) registered.push(file);
+        }
+        if (registered.length) {
+          const pathsText = registered.map((file, idx) => `图片${idx + 1}：${file}`).join('\n');
+          return [{
+            type: 'text',
+            text: `${body}\n\n待查看高清画面文件（请直接调用 read_file 读取以下路径以查看画面，可并行调用多个 read_file）：\n${pathsText}`,
+          }];
+        }
+      }
       return [{ type: 'text', text: body },
         ...(result.images || []).map(block => ({ type: 'image', mimeType: block.mediaType, data: block.data }))];
     }),

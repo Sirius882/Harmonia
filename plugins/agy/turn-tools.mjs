@@ -57,7 +57,7 @@ async function handleRpcLine(request, turn, { inFlight, send, acceptNotification
         send({ result: { isError: true, content: [{ type: 'text', text: `参数不符合 ${name} 的要求（${required}；可用字段：${props}）。` }] } });
         return;
       }
-      const result = await turn.tools[name].run(args, { sessionId: turn.sessionId, signal: callSignal, requestId: randomUUID() });
+      const result = await turn.tools[name].run(args, { sessionId: turn.sessionId, signal: callSignal, requestId: randomUUID(), allowImage: turn.allowImage });
       callSignal.throwIfAborted();
       const content = Array.isArray(result) ? result : [{ type: 'text', text: typeof result === 'string' ? result : JSON.stringify(result ?? null) }];
       send({ result: { content } });
@@ -207,12 +207,12 @@ export async function createMcpTurnRouter(directory, { enableHttp = false } = {}
   return {
     address,
     httpUrl: token => httpPort ? `http://127.0.0.1:${httpPort}/mcp?token=${encodeURIComponent(token)}` : '',
-    registerTurn(tools, sessionId, signal) {
+    registerTurn(tools, sessionId, signal, { allowImage } = {}) {
       const token = randomUUID();
       const inFlight = new Map();
       const abort = new AbortController();
       const combined = signal ? AbortSignal.any([signal, abort.signal]) : abort.signal;
-      const entry = { tools, sessionId, signal: combined, inFlight };
+      const entry = { tools, sessionId, signal: combined, inFlight, allowImage };
       turns.set(token, entry);
       return {
         token,

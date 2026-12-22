@@ -7,7 +7,7 @@ import { connect } from 'node:net';
 import { createInterface } from 'node:readline';
 import { CACHE, ROOT } from '../lib/config.mjs';
 import { MAX_IMAGE_BYTES } from '../lib/images.mjs';
-import { acpPromptBlocks, agyLaunch, agyMcpTimeoutSeconds, agyModel, AGY_MODEL, agyRuntime, agyWorkLaunch, agyWorkModel, AGY_WORK_MODEL, closeAgyPools, createAgyPool, createAgyReadiness, getAgyPool, resolveAcpToolName, runAgyText } from '../brain/agy.mjs';
+import { acpPromptBlocks, agyLaunch, agyMcpTimeoutSeconds, agyModel, AGY_MODEL, agyRuntime, agyWorkLaunch, agyWorkModel, AGY_WORK_MODEL, closeAgyPools, createAgyPool, createAgyReadiness, getAgyPool, isAllowedReadFileCall, isAllowedReadImageCall, resolveAcpToolName, runAgyText } from '../brain/agy.mjs';
 import { createMcpTurnRouter, serveTurnTools } from '../plugins/agy/turn-tools.mjs';
 
 test('agy runtime is Windows-only and keeps the direct launch', () => {
@@ -360,4 +360,29 @@ test('resolveAcpToolName unwraps harmonia call_mcp_tool envelopes and rejects ot
   }, session), 'call_mcp_tool');
   assert.equal(resolveAcpToolName({ toolCallId: 'call-unknown', name: 'call_mcp_tool' }, session), 'call_mcp_tool');
   assert.equal(resolveAcpToolName({ name: 'read_file' }, session), 'read_file');
+});
+
+test('isAllowedReadImageCall permits only registered real image files for read_file', async t => {
+  await mkdir(CACHE, { recursive: true });
+  const root = await mkdtemp(path.join(CACHE, 'agy-img-allow-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const allowedImg = path.join(root, 'frame.jpg');
+  const otherImg = path.join(root, 'other.jpg');
+  const secretTxt = path.join(root, 'secret.txt');
+  await Promise.all([writeFile(allowedImg, 'jpg'), writeFile(otherImg, 'jpg'), writeFile(secretTxt, 'secret')]);
+  const allowed = new Set([path.resolve(allowedImg).toLowerCase()]);
+
+  assert.equal(await isAllowedReadImageCall({ name: 'read_file', args: { Path: allowedImg } }, allowed), true);
+  assert.equal(await isAllowedReadImageCall({ name: 'read_file', rawInput: { Path: allowedImg.toUpperCase() } }, allowed), true);
+  assert.equal(await isAllowedReadImageCall({ name: 'read_file', args: { Path: otherImg } }, allowed), false);
+  assert.equal(await isAllowedReadImageCall({ name: 'read_file', args: { Path: secretTxt } }, allowed), false);
+  assert.equal(await isAllowedReadImageCall({ name: 'read_file', args: { Path: allowedImg } }, new Set()), false);
+  assert.equal(await isAllowedReadImageCall({ name: 'write_file', args: { Path: allowedImg } }, allowed), false);
+  const schemaDir = path.join(root, 'mcp');
+  await mkdir(schemaDir);
+  const schemaFile = path.join(schemaDir, 'bili_watch.json');
+  await writeFile(schemaFile, '{}');
+  const schemas = new Set([path.resolve(schemaFile).toLowerCase()]);
+  assert.equal(await isAllowedReadFileCall({ name: 'read_file', args: { Path: schemaFile } }, allowed, schemas), true);
+  assert.equal(await isAllowedReadFileCall({ name: 'read_file', args: { Path: secretTxt } }, allowed, schemas), false);
 });

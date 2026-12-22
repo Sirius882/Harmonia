@@ -26,7 +26,7 @@ test('Bili tools attach bounded real images with matching times; read-only tools
   const result = await attachBiliImages({ command: 'frames' }, { ok: true, text: `目录: ${dir}` }, 'result', root, {
     async admitPromptContent(images) { stored.push(...images); return images.map((_, i) => ({ type: 'image', attachment: { attachmentId: `fixture-${i}`, mediaType: 'image/jpeg' } })); },
   });
-  assert.equal(result.images.length, 12); assert.match(result.text, /第0秒/); assert.match(result.text, /第190秒/);
+  assert.equal(result.images.length, 12); assert.equal(result.files.length, 12); assert.match(result.text, /第0秒/); assert.match(result.text, /第190秒/);
   assert.match(result.text, /候选20张/); assert.match(result.text, /不代表逐帧看完/);
   assert.equal((await sharp(Buffer.from(stored[0].data, 'base64')).metadata()).format, 'jpeg');
   assert.equal(result.images[0].attachment.attachmentId, 'fixture-0'); assert.equal(result.images[0].data, undefined);

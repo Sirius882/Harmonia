@@ -15,6 +15,30 @@ export const AGY_MODEL = 'gemini-helium-low';
 export const AGY_WORK_MODEL = 'gemini-helium-high';
 const agentName = 'harmonia-lily';
 const toolPrefix = 'mcp_harmonia_';
+const IMAGE_EXT_RE = /\.(?:jpe?g|png|webp)$/i;
+
+function normalizeImagePath(filePath) {
+  return path.resolve(filePath).toLowerCase();
+}
+
+export async function isAllowedReadFileCall(toolCall, allowedImageFiles, allowedSchemaFiles) {
+  if (toolCall?.name !== 'read_file') return false;
+  const input = toolCall?.args ?? toolCall?.rawInput;
+  const rawPath = typeof input?.Path === 'string' ? input.Path.trim() : '';
+  if (!rawPath) return false;
+  try {
+    const resolved = await realpath(rawPath);
+    const normalized = normalizeImagePath(resolved);
+    if (allowedSchemaFiles?.has(normalized)) return true;
+    return Boolean(allowedImageFiles?.size) && IMAGE_EXT_RE.test(resolved) && allowedImageFiles.has(normalized);
+  } catch {
+    return false;
+  }
+}
+
+export async function isAllowedReadImageCall(toolCall, allowedImageFiles) {
+  return isAllowedReadFileCall(toolCall, allowedImageFiles, null);
+}
 
 const failed = code => Object.assign(Error(code), { code });
 
@@ -110,7 +134,7 @@ export function createAgyReadiness(checkInstalled, toolsReady = () => true) {
 
 function staticAgentFile() {
   return [
-    `---\nname: ${agentName}\ndescription: Harmonia roleplay chat\nmainAgent: true\nsubagent: false\ntools: []\nskills: []\ninheritMcp: true\ninheritAmbientCustomizations: false\n---`,
+    `---\nname: ${agentName}\ndescription: Harmonia roleplay chat\nmainAgent: true\nsubagent: false\ntools: [read_file]\nskills: []\ninheritMcp: true\ninheritAmbientCustomizations: false\n---`,
     '你是 Harmonia 调度下的角色执行体。只遵循本轮会话动态注入的人设、上下文与规则，只调用本轮授权挂载的 Harmonia MCP 工具。',
   ].join('\n\n');
 }
@@ -211,17 +235,42 @@ class PersistentAcpDaemon {
       const sessionId = row.params?.sessionId;
       const session = sessionId ? this.sessions.get(sessionId) : null;
       const toolName = resolveAcpToolName(row.params?.toolCall, session);
-      if (!session || (!session.unrestricted && !session.allowedTools.has(toolName))) {
-        this.write({ jsonrpc: '2.0', id: row.id, result: { outcome: { outcome: 'cancelled' } } });
-        if (session) {
-          session.fail(failed('AGY_UNEXPECTED_TOOL'));
-          this.notifyCancel(sessionId);
+      const replyPermission = (allowed, { onceOnly = false } = {}) => {
+        if (!allowed) {
+          this.write({ jsonrpc: '2.0', id: row.id, result: { outcome: { outcome: 'cancelled' } } });
+          if (session) {
+            session.fail(failed('AGY_UNEXPECTED_TOOL'));
+            this.notifyCancel(sessionId);
+          }
+          return;
         }
+        const option = onceOnly
+          ? row.params?.options?.find(o => o.kind === 'allow_once')
+          : (row.params?.options?.find(o => o.kind === 'allow_always' || o.kind === 'allow_once') || row.params?.options?.[0]);
+        if (!option) {
+          this.write({ jsonrpc: '2.0', id: row.id, result: { outcome: { outcome: 'cancelled' } } });
+          if (session) {
+            session.fail(failed('AGY_UNEXPECTED_TOOL'));
+            this.notifyCancel(sessionId);
+          }
+          return;
+        }
+        this.write({ jsonrpc: '2.0', id: row.id, result: { outcome: { outcome: 'selected', optionId: option.optionId } } });
+      };
+      if (!session) {
+        replyPermission(false);
         return;
       }
-      const option = row.params?.options?.find(o => o.kind === 'allow_always' || o.kind === 'allow_once') || row.params?.options?.[0];
-      const result = option ? { outcome: { outcome: 'selected', optionId: option.optionId } } : { outcome: { outcome: 'cancelled' } };
-      this.write({ jsonrpc: '2.0', id: row.id, result });
+      if (session.unrestricted || session.allowedTools.has(toolName)) {
+        replyPermission(true);
+        return;
+      }
+      if (toolName === 'read_file' && (session.allowedImageFiles?.size || session.allowedSchemaFiles?.size)) {
+        void isAllowedReadFileCall(row.params?.toolCall, session.allowedImageFiles, session.allowedSchemaFiles)
+          .then(ok => replyPermission(ok, { onceOnly: true }));
+        return;
+      }
+      replyPermission(false);
       return;
     }
     if (row.method === 'session/update') {
@@ -232,9 +281,18 @@ class PersistentAcpDaemon {
       if (!session.unrestricted && (update?.sessionUpdate === 'tool_call' || update?.sessionUpdate === 'tool_call_update') && update.name) {
         const toolName = resolveAcpToolName(update, session);
         if (!session.allowedTools.has(toolName)) {
-          session.fail(failed('AGY_UNEXPECTED_TOOL'));
-          this.notifyCancel(sessionId);
-          return;
+          const canReadAny = toolName === 'read_file' && (session.allowedImageFiles?.size > 0 || session.allowedSchemaFiles?.size > 0);
+          const rawPath = update?.rawInput?.Path ?? update?.args?.Path;
+          const normalized = typeof rawPath === 'string' && rawPath.trim() ? normalizeImagePath(rawPath.trim()) : '';
+          const pathAllowed = Boolean(normalized) && (
+            Boolean(session.allowedSchemaFiles?.has(normalized))
+            || (IMAGE_EXT_RE.test(rawPath.trim()) && Boolean(session.allowedImageFiles?.has(normalized)))
+          );
+          if (!canReadAny || (normalized && !pathAllowed)) {
+            session.fail(failed('AGY_UNEXPECTED_TOOL'));
+            this.notifyCancel(sessionId);
+            return;
+          }
         }
       }
       if (session.collecting && update?.sessionUpdate === 'agent_message_chunk' && typeof update.content?.text === 'string') {
@@ -294,7 +352,7 @@ class PersistentAcpDaemon {
     } catch { /* Best-effort worker cleanup. */ }
   }
 
-  async runTurn({ sessionCwd, modelId, resumeSessionId, allowedTools, mcpServers = [], systemPromptAppend, promptBlocks, closeOnEnd = true, signal }) {
+  async runTurn({ sessionCwd, modelId, resumeSessionId, allowedTools, allowedImageFiles, allowedSchemaFiles, mcpServers = [], systemPromptAppend, promptBlocks, closeOnEnd = true, signal }) {
     await this.ensureInitialized(signal);
     signal?.throwIfAborted();
     const unrestricted = allowedTools === null;
@@ -338,6 +396,8 @@ class PersistentAcpDaemon {
     const turnAbort = new AbortController();
     const state = {
       allowedTools,
+      allowedImageFiles: allowedImageFiles || null,
+      allowedSchemaFiles: allowedSchemaFiles || null,
       unrestricted,
       collecting: false,
       chunks: [],
@@ -443,7 +503,7 @@ export function createAgyPool(config, { spawnProcess = spawn } = {}) {
       enableTelemetry: false,
       permissions: {
         allow: ALL_HARMONIA_TOOL_NAMES.map(name => `mcp(harmonia/${name})`),
-        deny: ['read', 'write', 'browser', 'web', 'subagent'],
+        deny: ['write', 'browser', 'web', 'subagent'],
       },
     };
     await Promise.all([
@@ -472,7 +532,7 @@ export function createAgyPool(config, { spawnProcess = spawn } = {}) {
         }
       },
     });
-    return { daemon, router, sessionCwd: workspace };
+    return { daemon, router, sessionCwd: workspace, mcpSchemaDir: path.join(settingsDir, 'mcp', 'harmonia') };
   }
 
   async function getChatDaemon() {
@@ -540,10 +600,23 @@ export function createAgyPool(config, { spawnProcess = spawn } = {}) {
       const names = Object.keys(tools);
       let turnRegistration, release;
       try {
-        const { daemon, router, sessionCwd } = await getChatDaemon();
+        const { daemon, router, sessionCwd, mcpSchemaDir } = await getChatDaemon();
+        const allowedImageFiles = new Set();
+        const allowedSchemaFiles = new Set(mcpSchemaDir ? names.map(name => normalizeImagePath(path.join(mcpSchemaDir, `${name}.json`))) : []);
+        const allowImage = async file => {
+          if (typeof file !== 'string' || !IMAGE_EXT_RE.test(file.trim())) return false;
+          try {
+            const resolved = await realpath(file.trim());
+            if (!IMAGE_EXT_RE.test(resolved)) return false;
+            allowedImageFiles.add(normalizeImagePath(resolved));
+            return true;
+          } catch {
+            return false;
+          }
+        };
         const mcpServers = [];
         if (names.length) {
-          turnRegistration = router.registerTurn(tools, sessionId, signal);
+          turnRegistration = router.registerTurn(tools, sessionId, signal, { allowImage });
           mcpServers.push({
             type: 'http',
             name: 'harmonia',
@@ -556,6 +629,8 @@ export function createAgyPool(config, { spawnProcess = spawn } = {}) {
           sessionCwd,
           modelId: agyModel(config),
           allowedTools: new Set(names.map(name => `${toolPrefix}${name}`)),
+          allowedImageFiles: names.includes('bili_watch') ? allowedImageFiles : null,
+          allowedSchemaFiles: allowedSchemaFiles.size ? allowedSchemaFiles : null,
           mcpServers,
           systemPromptAppend: instructions || undefined,
           promptBlocks,
