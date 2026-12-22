@@ -1,4 +1,4 @@
-param([ValidateSet('Start','Stop','Restart')][string]$Action = 'Start')
+param([ValidateSet('Start','Stop','Restart')][string]$Action = 'Start', [int]$DetachedDelaySeconds = 0)
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path $PSScriptRoot -Parent
 $snowNode = Join-Path $projectRoot 'vendor\snowluma\node.exe'
@@ -27,15 +27,21 @@ function Get-BridgePort {
     if ([int]::TryParse($raw, [ref]$port)) { return $port }
     return 8080
 }
-function Stop-BotServices {
-    foreach ($name in $taskNames) {
-        $task = Get-ScheduledTask -TaskName $name -ErrorAction SilentlyContinue
-        if ($task) {
-            Disable-ScheduledTask -TaskName $name | Out-Null
-            Stop-ScheduledTask -TaskName $name
-        }
+function Test-ProcessInManagedTree([int]$SelfPid, [int[]]$ManagedPids, [hashtable]$ParentMap) {
+    if (!$ManagedPids.Count) { return $false }
+    $targets = @{}
+    foreach ($id in $ManagedPids) { $targets[$id] = $true }
+    $visited = @{}
+    $current = $SelfPid
+    while ($current -gt 0 -and !$visited.ContainsKey($current)) {
+        if ($targets.ContainsKey($current)) { return $true }
+        $visited[$current] = $true
+        if (!$ParentMap.ContainsKey($current)) { break }
+        $current = [int]$ParentMap[$current]
     }
-    # Only the old launcher used a relative service.mjs command; identify that process by the authenticated local service identity.
+    return $false
+}
+function Get-ManagedProcesses {
     $legacyPid = $null
     $port = Get-BridgePort
     $listener = Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1
@@ -48,7 +54,17 @@ function Stop-BotServices {
         }
         $legacyPid = $candidate.ProcessId
     }
-    $managed = @(Get-CimInstance Win32_Process | Where-Object { (Get-ManagedServiceKind $_) -or $_.ProcessId -eq $legacyPid })
+    return @(Get-CimInstance Win32_Process | Where-Object { (Get-ManagedServiceKind $_) -or $_.ProcessId -eq $legacyPid })
+}
+function Stop-BotServices {
+    foreach ($name in $taskNames) {
+        $task = Get-ScheduledTask -TaskName $name -ErrorAction SilentlyContinue
+        if ($task) {
+            Disable-ScheduledTask -TaskName $name | Out-Null
+            Stop-ScheduledTask -TaskName $name
+        }
+    }
+    $managed = Get-ManagedProcesses
     # Kill each verified service tree once; never target QQ.exe or other Node applications.
     $managedIds = @($managed | ForEach-Object { $_.ProcessId })
     foreach ($process in $managed) {
@@ -85,6 +101,23 @@ function Start-BotServices {
 if ($MyInvocation.InvocationName -eq '.') { return }
 try {
     Get-ScheduledTask -TaskName 'Harmonia-Autostart' -ErrorAction Stop | Out-Null
+    if ($DetachedDelaySeconds -gt 0) { Start-Sleep -Seconds $DetachedDelaySeconds }
+    if ($Action -eq 'Restart' -and $DetachedDelaySeconds -eq 0) {
+        $managed = Get-ManagedProcesses
+        $parentMap = @{}
+        foreach ($proc in (Get-CimInstance Win32_Process -Property ProcessId, ParentProcessId)) {
+            $parentMap[[int]$proc.ProcessId] = [int]$proc.ParentProcessId
+        }
+        $managedIds = @($managed | ForEach-Object { [int]$_.ProcessId })
+        if (Test-ProcessInManagedTree -SelfPid $PID -ManagedPids $managedIds -ParentMap $parentMap) {
+            $scriptPath = $MyInvocation.MyCommand.Path
+            $cmdLine = 'powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + $scriptPath + '" -Action Restart -DetachedDelaySeconds 2'
+            $res = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = $cmdLine }
+            if ($res.ReturnValue -ne 0) { throw "Failed to schedule detached restart (code $($res.ReturnValue))." }
+            Write-Output "Detected restart invoked inside managed service tree; scheduled detached restart (PID $($res.ProcessId))."
+            exit 0
+        }
+    }
     if ($Action -eq 'Stop' -or $Action -eq 'Restart') { Stop-BotServices }
     if ($Action -eq 'Start' -or $Action -eq 'Restart') { Start-BotServices }
 } catch {
