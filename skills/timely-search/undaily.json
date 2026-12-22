@@ -17,10 +17,10 @@
       "repo": "farion1231/cc-switch",
       "url": "https://github.com/farion1231/cc-switch/releases",
       "last_watch": {
-        "checked_at": "2026-12-18T00:00:02.624000+00:00",
+        "checked_at": "2026-12-20T12:00:04.558000+00:00",
         "release": {
-          "id": "tag:github.com,2008:Repository/1031912724/v4.0.57",
-          "updated_at": "2026-12-17T14:01:56Z"
+          "id": "tag:github.com,2008:Repository/1031912724/v4.0.59",
+          "updated_at": "2026-12-19T14:20:14Z"
         }
       }
     },
@@ -29,10 +29,10 @@
       "repo": "Niko1221/Strata",
       "url": "https://github.com/Niko1221/Strata/releases",
       "last_watch": {
-        "checked_at": "2026-12-18T12:00:01.251000+00:00",
+        "checked_at": "2026-12-21T12:00:03.912000+00:00",
         "release": {
-          "id": "tag:github.com,2008:Repository/1385946301/v0.2.34",
-          "updated_at": "2026-12-18T07:00:04Z"
+          "id": "tag:github.com,2008:Repository/1385946301/v0.2.36.1",
+          "updated_at": "2026-12-20T23:20:22Z"
         }
       }
     },
@@ -41,10 +41,10 @@
       "repo": "openai/codex",
       "url": "https://github.com/openai/codex/releases",
       "last_watch": {
-        "checked_at": "2026-12-18T00:00:02.624000+00:00",
+        "checked_at": "2026-12-21T12:00:03.912000+00:00",
         "release": {
-          "id": "tag:github.com,2008:Repository/965415649/rust-v0.180.0-alpha.3",
-          "updated_at": "2026-12-17T21:45:47Z"
+          "id": "tag:github.com,2008:Repository/965415649/rust-v0.180.0-alpha.17",
+          "updated_at": "2026-12-21T11:25:26Z"
         }
       }
     },
@@ -53,10 +53,10 @@
       "repo": "3zwr1/AMD-NR---OptiScaler",
       "url": "https://github.com/3zwr1/AMD-NR---OptiScaler/releases",
       "last_watch": {
-        "checked_at": "2026-12-12T12:00:01.835000+00:00",
+        "checked_at": "2026-12-21T12:00:03.912000+00:00",
         "release": {
-          "id": "tag:github.com,2008:Repository/1377811021/linux-alpha5",
-          "updated_at": "2026-12-11T22:49:26Z"
+          "id": "tag:github.com,2008:Repository/1377811021/linux-alpha6.1",
+          "updated_at": "2026-12-19T21:13:38Z"
         }
       }
     },
@@ -77,10 +77,10 @@
       "repo": "optiscaler/OptiScaler",
       "url": "https://github.com/optiscaler/OptiScaler/releases",
       "last_watch": {
-        "checked_at": "2026-12-09T00:00:03.456000+00:00",
+        "checked_at": "2026-12-21T12:00:03.912000+00:00",
         "release": {
           "id": "tag:github.com,2008:Repository/728625849/nightly",
-          "updated_at": "2026-12-08T21:00:40Z"
+          "updated_at": "2026-12-20T18:50:49Z"
         }
       }
     },
@@ -125,10 +125,10 @@
       "repo": "SilentNightSound/GIMI-Package",
       "url": "https://github.com/SilentNightSound/GIMI-Package/releases",
       "last_watch": {
-        "checked_at": "2026-11-12T12:56:41.476852+00:00",
+        "checked_at": "2026-12-20T12:00:04.558000+00:00",
         "release": {
-          "id": "tag:github.com,2008:Repository/891779331/v8.9.4",
-          "updated_at": "2026-11-09T22:34:13Z"
+          "id": "tag:github.com,2008:Repository/891779331/v8.9.5",
+          "updated_at": "2026-12-18T18:56:46Z"
         }
       }
     },
