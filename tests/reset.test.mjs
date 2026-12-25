@@ -23,7 +23,7 @@ async function fixture(t) {
   await writeFile(path.join(root, 'config/PERSONA.md'), 'PERSONA-KEPT');
   await writeJson(path.join(root, 'memory/memories.json'), { version: 2, facts: [{ id: 'fact', text: 'MEMORY-KEPT' }], todos: [] });
   await writeJson(path.join(root, 'runtime/sessions/owner-private.json'), [{ text: 'OLD-HISTORY', at: Date.now() - 1000 }]);
-  return { root, cache: root, env: {}, brain: 'dsh', ownerQQ: '111111', botQQ: '222222', ownerWechat: 'owner-wx',
+  return { root, cache: root, env: {}, brain: 'agy', ownerQQ: '111111', botQQ: '222222', ownerWechat: 'owner-wx',
     groups: ['333333'], qqUsers: ['555555'], wechatUsers: ['guest-wx'], aliases: [], probability: 0, cooldown: 90000, bubbleDelay: 0 };
 }
 
@@ -40,38 +40,34 @@ test('/reset requires exact literal command text; quotes, transcripts, /new and 
   assert.equal(isResetCommand(quoted), false);
 });
 
-test('owner reset shares QQ/WeChat scope, retains DSH mapping, memory, persona and other histories', async t => {
-  const config = await fixture(t), stopped = [];
-  const mapping = { 'owner-private': 'owner-session', 'qq-group-333333': 'group-session' };
-  await writeJson(path.join(config.root, 'runtime/dsh-sessions.json'), mapping);
+test('owner reset shares QQ/WeChat scope, retains memory, persona, compacts isolation and other histories', async t => {
+  const config = await fixture(t);
   await writeJson(path.join(config.root, 'runtime/sessions/qq-group-333333.json'), [{ text: 'GROUP-KEPT', at: Date.now() - 1000 }]);
-  await resetContext({ ...owner, channel: 'wechat', userId: config.ownerWechat }, config, { stopSessionWork: async id => stopped.push(id) });
-  assert.deepEqual(stopped, ['owner-session']);
+  await writeJson(path.join(config.root, 'runtime/session-compacts.json'), { 'owner-private': { compact: 'old' }, 'qq-group-333333': { compact: 'kept' } });
+  await writeJson(path.join(config.root, 'runtime/topic-threads/owner-private.json'), { threads: [{ id: 't1' }] });
+  await resetContext({ ...owner, channel: 'wechat', userId: config.ownerWechat }, config);
   assert.deepEqual((await contextFor(owner, config)).history, []);
-  assert.deepEqual(await readJson(path.join(config.root, 'runtime/dsh-sessions.json')), mapping);
+  assert.deepEqual(await readJson(path.join(config.root, 'runtime/topic-threads/owner-private.json'), null), null);
+  assert.deepEqual(await readJson(path.join(config.root, 'runtime/session-compacts.json')), { 'qq-group-333333': { compact: 'kept' } });
   assert.match(JSON.stringify((await contextFor(owner, config)).memory), /MEMORY-KEPT/);
   assert.equal(await readFile(path.join(config.root, 'config/PERSONA.md'), 'utf8'), 'PERSONA-KEPT');
   assert.match(JSON.stringify(await readJson(path.join(config.root, 'runtime/sessions/qq-group-333333.json'))), /GROUP-KEPT/);
   assert.ok((await readJson(path.join(config.root, 'runtime/context-resets.json')))['owner-private']);
 });
 
-test('only direct owner group mention can reset shared history, cancelling both group privilege sessions', async t => {
-  const config = await fixture(t), stopped = [];
+test('only direct owner group mention can reset shared group history', async t => {
+  const config = await fixture(t);
   const message = { ...owner, kind: 'group', groupId: '333333', mentioned: true };
   const historyFile = path.join(config.root, 'runtime/sessions/qq-group-333333.json');
   await writeJson(historyFile, [{ text: 'GROUP-OLD', at: Date.now() - 1000 }]);
-  await writeJson(path.join(config.root, 'runtime/dsh-sessions.json'), {
-    'owner-private': 'private', 'qq-group-333333': 'public', 'qq-group-333333:owner-mention': 'owner-group',
-    'qq-group-333333:chat': 'group-chat', 'qq-group-333333:work': 'group-work', 'owner-private:work': 'private-work',
-  });
   for (const denied of [{ ...owner, userId: '555555' }, { ...message, userId: '555555' }, { ...message, mentioned: false }]) {
-    assert.match((await resetContext(denied, config, { stopSessionWork: fail })).bubbles[0], /只有主人/);
+    assert.match((await resetContext(denied, config)).bubbles[0], /只有主人/);
   }
   assert.match(JSON.stringify(await readJson(historyFile)), /GROUP-OLD/);
-  await resetContext(message, config, { stopSessionWork: async id => stopped.push(id) });
-  assert.deepEqual(stopped.sort(), ['group-chat', 'group-work', 'owner-group', 'public']);
+  await resetContext(message, config);
   assert.deepEqual(await readJson(historyFile), []);
   assert.match(JSON.stringify((await contextFor(owner, config)).history), /OLD-HISTORY/);
+  assert.ok((await readJson(path.join(config.root, 'runtime/context-resets.json')))['qq-group-333333']);
   assert.equal(shouldRespond(message, config, Date.now(), fail), true);
 });
 
@@ -124,24 +120,6 @@ test('reset cancels active/queued owner turns across platforms and prevents late
   await deliver({ ...owner, id: 'fresh', text: 'next', commandText: 'next' }, transport);
   assert.doesNotMatch(prompts.at(-1), /OLD-HISTORY|STALE-MEMORY/);
   assert.match(prompts.at(-1), /MEMORY-KEPT/);
-});
-
-test('failed DSH cancellation preserves history and reports failure once', async t => {
-  const config = await fixture(t), stopped = [], sent = [], status = { completed: 0, failed: 0 };
-  await writeJson(path.join(config.root, 'runtime/dsh-sessions.json'), { 'owner-private': 'broken-session' });
-  const reset = message => resetContext(message, config, { stopSessionWork: async id => { stopped.push(id); throw new Error('offline'); } });
-  const deliver = createDelivery(config, fail, status, { reset });
-  const transport = { prepare: fail, send: async reply => sent.push(reply.bubbles[0]) };
-  await deliver(owner, transport); await deliver(owner, transport);
-  assert.deepEqual(stopped, ['broken-session']); assert.equal(sent.length, 1);
-  assert.match(sent[0], /重置未完成/);
-  assert.match(JSON.stringify((await contextFor(owner, config)).history), /OLD-HISTORY/);
-  await writeJson(path.join(config.root, 'runtime/dsh-sessions.json'), { 'qq-group-333333': 'broken', 'qq-group-333333:owner-mention': 'also-stop' });
-  const attempted = [];
-  await assert.rejects(resetContext({ ...owner, kind: 'group', groupId: '333333', mentioned: true }, config, {
-    stopSessionWork: async id => { attempted.push(id); if (id === 'broken') throw new Error('offline'); },
-  }), /offline/);
-  assert.deepEqual(attempted.sort(), ['also-stop', 'broken']);
 });
 
 test('authorized reset can drain a full queue while leaving an unrelated active group untouched', async t => {

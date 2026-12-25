@@ -18,7 +18,7 @@ async function fixture(t) {
   await mkdir(CACHE, { recursive: true });
   const root = await mkdtemp(path.join(CACHE, 'native-work-'));
   t.after(() => rm(root, { recursive: true, force: true }));
-  return { root, cache: CACHE, brain: 'dsh', ownerQQ: '111111', botQQ: '222222', ownerWechat: 'owner-wx', groups: ['333333'], token: 'z'.repeat(48), port: 0, qqEnabled: true, groupModerationEnabled: false, bubbleDelay: 0, aliases: [], timeout: 5000 };
+  return { root, cache: CACHE, brain: 'agy', ownerQQ: '111111', botQQ: '222222', ownerWechat: 'owner-wx', groups: ['333333'], token: 'z'.repeat(48), port: 0, qqEnabled: true, groupModerationEnabled: false, bubbleDelay: 0, aliases: [], timeout: 5000 };
 }
 const message = { channel: 'qq', kind: 'private', userId: '111111', text: '_检查项目', commandText: '_检查项目' };
 

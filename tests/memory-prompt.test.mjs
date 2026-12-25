@@ -44,20 +44,17 @@ test('memory deltas use the same compact shape and retain only the latest status
   assert.doesNotMatch(JSON.stringify(memoryForPrompt(corrected.snapshot)), /"原有记忆"/);
 });
 
-test('DSH bridge and Codex fallback never serialize internal metadata in memory or its delta', () => {
+test('prompt never serializes internal metadata in memory or its delta', () => {
   const memory = { facts: [row('HIDDEN_UUID_CANARY', '快照正文')], todos: [] };
   const first = advanceMemoryView(null, memory);
   memory.facts.push(row('DELTA_UUID_CANARY', '增量正文'));
   const view = advanceMemoryView(first, memory);
-  for (const brain of ['codex', 'dsh']) {
-    const prompt = buildPrompt('persona', { text: '你好' }, { scope: 'owner-private', memory, memoryView: view, history: [] }, 'OWNER', brain);
-    const payload = JSON.parse(prompt.slice(prompt.lastIndexOf('\n\n{') + 2));
-    assert.deepEqual(payload.memory, { facts: [{ id: 1, date: '2026-11-05', text: '快照正文' }], todos: [] });
-    assert.deepEqual(payload.memoryDelta, { facts: [{ id: 2, date: '2026-11-05', text: '增量正文' }], todos: [] });
-    assert.doesNotMatch(prompt, /UUID_CANARY|PRIVATE_MESSAGE_CANARY|PRIVATE_ACCOUNT_CANARY|09:25:29/);
-    if (brain === 'codex') assert.match(prompt, /id:1/);
-    else assert.doesNotMatch(prompt, /memoryEdits|稳定快照|尾部增量/);
-  }
+  const prompt = buildPrompt('persona', { text: '你好' }, { scope: 'owner-private', memory, memoryView: view, history: [] }, 'OWNER');
+  const payload = JSON.parse(prompt.slice(prompt.lastIndexOf('\n\n{') + 2));
+  assert.deepEqual(payload.memory, { facts: [{ id: 1, date: '2026-11-05', text: '快照正文' }], todos: [] });
+  assert.deepEqual(payload.memoryDelta, { facts: [{ id: 2, date: '2026-11-05', text: '增量正文' }], todos: [] });
+  assert.doesNotMatch(prompt, /UUID_CANARY|PRIVATE_MESSAGE_CANARY|PRIVATE_ACCOUNT_CANARY|09:25:29/);
+  assert.match(prompt, /id:1/);
 });
 
 async function fixture(t, facts, todos = []) {
@@ -65,7 +62,7 @@ async function fixture(t, facts, todos = []) {
   const root = await mkdtemp(path.join(CACHE, 'compact-memory-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   await mkdir(path.join(root, 'config')); await writeFile(path.join(root, 'config/PERSONA.md'), 'fixture');
-  const config = { ...loadConfig(), root, brain: 'dsh', ownerQQ: '111111' };
+  const config = { ...loadConfig(), root, brain: 'agy', ownerQQ: '111111' };
   const file = path.join(root, 'memory/memories.json');
   await writeJson(file, { version: 2, facts, todos });
   return { config, file, message: { channel: 'qq', kind: 'private', userId: config.ownerQQ, id: 'fixture', text: '普通聊天' } };
@@ -74,9 +71,10 @@ async function fixture(t, facts, todos = []) {
 test('numeric memory correction and forgetting work without exposing or modifying original provenance', async t => {
   const f = await fixture(t, [row('revise', '原始正文'), row('forget', '待遗忘正文')]);
   const route = createRouter(f.config, { brain: async ({ prompt }) => {
-    const payload = JSON.parse(prompt.slice(prompt.lastIndexOf('\n\n{') + 2));
-    return answer([{ id: payload.memory.facts.find(entry => entry.text === '原始正文').id, text: '修正后的正文' },
-      { id: payload.memory.facts.find(entry => entry.text === '待遗忘正文').id, text: '' }]);
+    const match = prompt.match(/记忆 (\d+) · [^\n]+\n  原始正文/);
+    assert.ok(match, 'Expected recalled memory in agy prompt');
+    return answer([{ id: Number(match[1]), text: '修正后的正文' },
+      { id: Number(prompt.match(/记忆 (\d+) · [^\n]+\n  待遗忘正文/)[1]), text: '' }]);
   } });
   await route(f.message);
   const memory = await readJson(f.file);

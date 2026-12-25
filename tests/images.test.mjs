@@ -13,7 +13,7 @@ async function setup(t) {
   t.after(() => rm(cache, { force: true, recursive: true }));
   return { cache };
 }
-test('QQ accepts the reported 11.93 MiB screenshot within DSH intake budget', async t => {
+test('QQ accepts the reported 11.93 MiB screenshot within intake budget', async t => {
   const config = await setup(t);
   const buffer = Buffer.alloc(12509275); buffer.set([0x89, 0x50, 0x4e, 0x47]);
   const message = { text: 'test', imageUrls: ['https://example.com/image'] };

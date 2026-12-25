@@ -14,7 +14,7 @@ async function fixture(t) {
   t.after(() => rm(root, { recursive: true, force: true, maxRetries: 3 }));
   await mkdir(path.join(root, 'config'));
   await writeFile(path.join(root, 'config/PERSONA.md'), 'fixture');
-  return { ...loadConfig(), root, brain: 'dsh', botQQ: '222222', ownerQQ: '111111', groups: ['333333'], qqUsers: ['444444'] };
+  return { ...loadConfig(), root, brain: 'agy', botQQ: '222222', ownerQQ: '111111', groups: ['333333'], qqUsers: ['444444'] };
 }
 function event(config, extra = {}) {
   return { post_type: 'message', self_id: config.botQQ, user_id: '444444', group_id: '333333',

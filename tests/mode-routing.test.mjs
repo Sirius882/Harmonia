@@ -47,7 +47,7 @@ test('router chooses each turn before inference, separates work history, allows 
   t.after(() => rm(root, { recursive: true, force: true }));
   await mkdir(path.join(root, 'config')); await writeFile(path.join(root, 'config/PERSONA.md'), 'SAME_PERSONA');
   const sharedFile = path.join(root, 'sample.txt'); await writeFile(sharedFile, 'hello world');
-  const settings = { ...config, root, brain: 'dsh' }, inputs = [];
+  const settings = { ...config, root, brain: 'agy' }, inputs = [];
   const route = createRouter(settings, { brain: async input => {
     inputs.push(input);
     return { reply: true, bubbles: ['ok'] };
@@ -57,8 +57,10 @@ test('router chooses each turn before inference, separates work history, allows 
   await route({ ...owner, kind: 'group', groupId: '333333', userId: '444444' });
   assert.deepEqual(inputs.map(x => x.mode), ['chat', 'chat']);
   assert.doesNotMatch(inputs[0].prompt, /_任务/);
-  assert.match(inputs[0].prompt, /"verifiedMode": "chat"/);
-  assert.match(inputs[1].prompt, /"verifiedRole": "GUEST"/);
+  assert.equal(inputs[0].owner, true);
+  assert.equal(inputs[1].owner, false);
+  assert.match(inputs[0].prompt, /角色：主人/);
+  assert.match(inputs[1].prompt, /场合：QQ 群聊/);
   const fileRouter = createRouter(settings, { brain: async () => ({ reply: true, bubbles: [], files: [sharedFile] }) });
   assert.deepEqual(await fileRouter({ ...owner, commandText: '文件发来' }), { bubbles: [], files: [sharedFile] });
   await assert.rejects(fileRouter({ ...owner, userId: '444444', commandText: '文件发来' }), /owner work mode/);

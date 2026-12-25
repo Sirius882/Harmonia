@@ -8,6 +8,7 @@ import { mkdir, mkdtemp, rm, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
 import { CACHE } from '../lib/config.mjs';
+import { acpPromptBlocks } from '../brain/agy.mjs';
 import { modeFor, ownerAccess } from '../lib/store.mjs';
 
 // Capture a deterministic public DNS answer in the upstream validator, before loading
@@ -63,18 +64,9 @@ test('quoted images download under an enabled environment proxy and reach the ma
   await prepareQQMedia(message, config);
   assert.equal(connections, 1); assert.equal(message.images.length, 1); assert.equal(message.visionImages.length, 1);
   assert.deepEqual(await readFile(message.visionImages[0]), png);
-  const calls = [];
-  const client = { async callUnary(name, data) {
-    calls.push({ name, data });
-    const value = name === 'session/modelCatalog' ? { default: { provider: 'test', model: 'test' }, groups: [{ id: 'test', models: [{ id: 'test' }] }] }
-      : name === 'session/create' ? { sessionId: 'reference-test' } : {};
-    return { result: { ok: true, value } };
-  } };
-  await runDsh({ prompt: message.text, images: message.visionImages, scope: 'qq-group-333333', owner: false }, config, client,
-    async (_client, _session, submit) => { await submit(); return 'fixture reply'; });
-  const content = calls.find(row => row.name === 'session/prompt').data.content;
-  assert.deepEqual(content.filter(block => block.type === 'image'), [{ type: 'image', mediaType: 'image/png', data: png.toString('base64') }]);
-  assert.match(content[0].text, /CURRENT.*引用内容/s);
+  const blocks = await acpPromptBlocks(message.text, message.visionImages);
+  assert.deepEqual(blocks.filter(block => block.type === 'image'), [{ type: 'image', mimeType: 'image/png', data: png.toString('base64') }]);
+  assert.match(blocks[0].text, /CURRENT.*引用内容/s);
   assert.equal(http.globalAgent.options.proxyEnv.HTTP_PROXY, 'http://127.0.0.1:9', 'Global proxy settings stay enabled');
 });
 

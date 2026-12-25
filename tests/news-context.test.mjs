@@ -14,7 +14,7 @@ async function fixture(t) {
   await mkdir(CACHE, { recursive: true });
   const root = await mkdtemp(path.join(CACHE, 'news-context-'));
   t.after(() => rm(root, { recursive: true, force: true, maxRetries: 3 }));
-  const config = { root, ownerQQ: '111111', ownerWechat: 'wx-owner', botQQ: '222222', brain: 'dsh',
+  const config = { root, ownerQQ: '111111', ownerWechat: 'wx-owner', botQQ: '222222', brain: 'agy',
     qqUsers: [], wechatUsers: [], groups: ['333333'], token: 'x'.repeat(64), port: 0 };
   let time = Date.parse('2026-11-12T00:00:00Z');
   const news = createNewsAccess(config, { now: () => time });

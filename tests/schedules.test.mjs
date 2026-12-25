@@ -21,7 +21,7 @@ const plan = trigger => ({ action: 'create', title: '会议提醒', prompt: '提
 async function fixture(t, options = {}) {
   await mkdir(CACHE, { recursive: true }); const root = await mkdtemp(path.join(CACHE, 'schedules-'));
   t.after(() => rm(root, { recursive: true, force: true, maxRetries: 3 }));
-  const config = { root, brain: 'dsh', ownerQQ: '111111', ownerWechat: 'owner-wx', botQQ: '222222',
+  const config = { root, brain: 'agy', ownerQQ: '111111', ownerWechat: 'owner-wx', botQQ: '222222',
     groups: ['333333', '555555'], qqUsers: [], wechatUsers: ['guest-wx'], cache: path.join(root, '.cache'), token: 'x'.repeat(64), bubbleDelay: 0, port: 0 };
   let time = Date.parse('2026-11-12T05:00:00Z'); const native = [];
   const settings = { now: () => time, native: async (action, task) => { native.push({ action, task: structuredClone(task) }); return { registered: true }; }, ...options };

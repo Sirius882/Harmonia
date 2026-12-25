@@ -5,10 +5,10 @@
       "repo": "dashdogy/MFG-Unlocker",
       "url": "https://github.com/dashdogy/MFG-Unlocker/releases",
       "last_watch": {
-        "checked_at": "2026-12-03T12:00:00.627000+00:00",
+        "checked_at": "2026-12-23T00:00:00.230000+00:00",
         "release": {
-          "id": "tag:github.com,2008:Repository/1350762381/v1.7.3",
-          "updated_at": "2026-12-03T06:29:41Z"
+          "id": "tag:github.com,2008:Repository/1350762381/v1.8.1",
+          "updated_at": "2026-12-22T14:57:34Z"
         }
       }
     },
@@ -17,10 +17,10 @@
       "repo": "farion1231/cc-switch",
       "url": "https://github.com/farion1231/cc-switch/releases",
       "last_watch": {
-        "checked_at": "2026-12-20T12:00:04.558000+00:00",
+        "checked_at": "2026-12-24T00:00:04.939000+00:00",
         "release": {
-          "id": "tag:github.com,2008:Repository/1031912724/v4.0.59",
-          "updated_at": "2026-12-19T14:20:14Z"
+          "id": "tag:github.com,2008:Repository/1031912724/v4.0.61",
+          "updated_at": "2026-12-23T15:16:03Z"
         }
       }
     },
@@ -29,10 +29,10 @@
       "repo": "Niko1221/Strata",
       "url": "https://github.com/Niko1221/Strata/releases",
       "last_watch": {
-        "checked_at": "2026-12-21T12:00:03.912000+00:00",
+        "checked_at": "2026-12-24T00:00:04.939000+00:00",
         "release": {
-          "id": "tag:github.com,2008:Repository/1385946301/v0.2.36.1",
-          "updated_at": "2026-12-20T23:20:22Z"
+          "id": "tag:github.com,2008:Repository/1385946301/v0.2.41",
+          "updated_at": "2026-12-23T20:07:16Z"
         }
       }
     },
@@ -41,10 +41,10 @@
       "repo": "openai/codex",
       "url": "https://github.com/openai/codex/releases",
       "last_watch": {
-        "checked_at": "2026-12-21T12:00:03.912000+00:00",
+        "checked_at": "2026-12-24T12:00:03.319000+00:00",
         "release": {
-          "id": "tag:github.com,2008:Repository/965415649/rust-v0.180.0-alpha.17",
-          "updated_at": "2026-12-21T11:25:26Z"
+          "id": "tag:github.com,2008:Repository/965415649/rust-v0.181.0-alpha.15",
+          "updated_at": "2026-12-24T03:38:00Z"
         }
       }
     },

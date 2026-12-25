@@ -23,7 +23,7 @@ test('timely-search uses Beijing slots', () => {
 test('source discovery accepts a new script without a source list and isolates failures', async t => {
   const root = await mkdtemp(path.join(CACHE, 'timely-discovery-'));
   t.after(() => rm(root, { recursive: true, force: true }));
-  for (const name of ['new_source.py', 'broken.py', 'invalid.py', '_common.py', '_dsh.mjs']) await writeFile(path.join(root, name), 'fixture');
+  for (const name of ['new_source.py', 'broken.py', 'invalid.py', '_common.py', '_agy.mjs']) await writeFile(path.join(root, name), 'fixture');
   const manifest = path.join(root, 'new_source.json');
   await writeFile(manifest, JSON.stringify({ source: 'new_source', articles: [], errors: [] }));
   const invalid = path.join(root, 'invalid.json');

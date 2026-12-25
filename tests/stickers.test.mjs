@@ -71,7 +71,7 @@ test('collects into unified pool across groups and private chats, sends native i
   const root = await mkdtemp(path.join(CACHE, 'stickers-'));
   const config = { ...loadConfig(), root, groups: [group, '444444'], token: 'x'.repeat(64), port: 0,
     qqEnabled: true, groupModerationEnabled: false, probability: 0, ownerProbabilities: { [group]: 0, '444444': 0 },
-    ownerQQ: '111111', botQQ: '222222', bubbleDelay: 0, aliases: [], brain: 'dsh' };
+    ownerQQ: '111111', botQQ: '222222', bubbleDelay: 0, aliases: [], brain: 'agy' };
   await mkdir(path.join(root, 'config'), { recursive: true });
   await writeFile(path.join(root, 'config/PERSONA.md'), 'test persona');
   const picture = await sharp({ create: { width: 64, height: 64, channels: 3, background: '#cfb344' } }).png().toBuffer();

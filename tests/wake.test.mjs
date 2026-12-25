@@ -280,7 +280,7 @@ test('QQ friends have independent wake cooldowns, quotas and activity protection
 
 test('friend wake uses the verified QQ roster and contact context, and cancels if friendship is removed', async t => {
   const f = await fixture(t, { allowGroup: false, quietStartHour: 0, quietEndHour: 0 }, Date.now() - 30 * 60000);
-  const config = { ...f.config, brain: 'dsh', port: 0, token: 'x'.repeat(64), bubbleDelay: 0 };
+  const config = { ...f.config, brain: 'agy', port: 0, token: 'x'.repeat(64), bubbleDelay: 0 };
   const friend = { ...f.owner, userId: '444444', sender: { nickname: '好友甲' }, text: '我去年第一次做陶艺' };
   const scope = scopeFor(friend, config);
   await writeJson(path.join(config.root, 'runtime/sessions/owner-private.json'), [{ role: 'OWNER', text: '主人私聊原文', at: Date.now() }]);

@@ -2,19 +2,9 @@
   "checkedAt": "2026-10-30",
   "repositories": [
     {
-      "name": "dsh-memewiki",
-      "url": "https://github.com/thawline/dsh-memewiki.git",
-      "commit": "588ec315a3c231e38e59ee00a79316d8eea2b3cb"
-    },
-    {
       "name": "qq-bridge",
       "url": "https://github.com/Derpyu520/qq-bridge.git",
       "commit": "6455d606c09d5c783f788b27ef93b5d58df9fb99"
-    },
-    {
-      "name": "codex-qq-bot",
-      "url": "https://github.com/gl813788-byte/codex-qq-bot.git",
-      "commit": "33a40ec7822f64846c2932af11ef014813198d09"
     },
     {
       "name": "wechat-bridge",

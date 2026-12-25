@@ -15,7 +15,7 @@ async function fixture(t) {
   t.after(() => rm(root, { recursive: true, force: true, maxRetries: 3 }));
   await mkdir(path.join(root, 'config'));
   await writeFile(path.join(root, 'config/PERSONA.md'), 'fixture');
-  return { ...loadConfig(), root, brain: 'dsh', cache: path.join(root, '.cache'), botQQ: '222222', ownerQQ: '111111', groups: ['333333'],
+  return { ...loadConfig(), root, brain: 'agy', cache: path.join(root, '.cache'), botQQ: '222222', ownerQQ: '111111', groups: ['333333'],
     qqUsers: ['444444'], token: 'x'.repeat(64), port: 0, probability: 0, cooldown: 0 };
 }
 const reply = { reply: true, bubbles: ['收到'], facts: [], todos: [], slang: [], impressions: [] };

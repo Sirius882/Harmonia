@@ -19,7 +19,7 @@ async function fixture(t) {
   t.after(() => rm(root, { recursive: true, force: true }));
   for (const dir of ['config', 'memory']) await mkdir(path.join(root, dir), { recursive: true });
   await writeFile(path.join(root, 'config/PERSONA.md'), 'PERSONA-V1');
-  return { ...loadConfig(), root, brain: 'dsh', dshUrl: 'http://127.0.0.1:1', cache: path.join(root, '.cache'), ownerQQ: '111111', botQQ: '222222', ownerWechat: 'owner-wx',
+  return { ...loadConfig(), root, brain: 'agy', cache: path.join(root, '.cache'), ownerQQ: '111111', botQQ: '222222', ownerWechat: 'owner-wx',
     groups: ['333333', '444444'], qqUsers: [], wechatUsers: [], token: 'x'.repeat(64), port: 0, bubbleDelay: 0, probability: 0.1 };
 }
 test('QQ private chat is open while owner permissions, group and WeChat access stay scoped', async t => {
@@ -68,17 +68,19 @@ test('unlisted QQ private contacts receive replies through WebSocket, with separ
 });
 test('one memory reaches every chat while recent histories and persona loading stay separate', async t => {
   const config = await fixture(t);
-  const prompts = [];
-  const route = createRouter(config, { brain: async input => { prompts.push(input.prompt); return answer(prompts.length === 1 ? { facts: ['PRIVATE-CANARY'] } : {}); } });
+  const prompts = [], personas = [];
+  const route = createRouter(config, { brain: async input => { prompts.push(input.prompt); personas.push(input.persona); return answer(prompts.length === 1 ? { facts: ['PRIVATE-CANARY'] } : {}); } });
   await route({ ...base, text: 'PRIVATE-HISTORY' });
   await writeFile(path.join(config.root, 'config/PERSONA.md'), 'PERSONA-V2');
   await route({ ...base, channel: 'qq', userId: config.ownerQQ });
   assert.match(prompts[1], /PRIVATE-CANARY/); assert.match(prompts[1], /PRIVATE-HISTORY/);
-  assert.doesNotMatch(prompts[1], /PERSONA-V[12]/); // DSH loads the live persona in the system role, not the user prompt.
+  assert.equal(personas[1], 'PERSONA-V2');
+  assert.doesNotMatch(prompts[1], /PERSONA-V[12]/);
   await route({ ...base, channel: 'qq', kind: 'group', groupId: '333333', userId: config.ownerQQ });
   assert.match(prompts[2], /PRIVATE-CANARY/); assert.doesNotMatch(prompts[2], /PRIVATE-HISTORY/);
   await route({ ...base, channel: 'qq', kind: 'group', groupId: '333333', userId: '555555' });
-  assert.match(prompts[3], /qq-group-333333/);
+  assert.match(prompts[3], /场合：QQ 群聊/);
+  assert.match(prompts[3], /角色：访客/);
 });
 test('all chats contribute to one memory with per-entry provenance', async t => {
   const config = await fixture(t); config.wechatUsers = ['guest'];
@@ -110,8 +112,6 @@ test('free memory edits made with file tools survive the router save and reach t
   const config = await fixture(t), file = path.join(config.root, 'memory/memories.json');
   await writeJson(file, { facts: [{ id: 'old', text: 'FORGET_THIS' }], todos: [] });
   const route = createRouter(config, { brain: async input => {
-    assert.doesNotMatch(input.prompt, /memoryEdits|长期记忆使用稳定快照/);
-    assert.doesNotMatch(input.prompt, /当前北京时间/); // DSH appends its live clock after the complete prompt and images.
     await writeJson(file, { facts: [{ id: 'new', text: '我今天的感受' }], todos: [] });
     return answer({ facts: ['值得留下的一个想法'] });
   } });
@@ -119,10 +119,10 @@ test('free memory edits made with file tools survive the router save and reach t
   const memory = await readJson(file);
   assert.deepEqual(memory.facts.map(x => x.text), ['我今天的感受', '值得留下的一个想法']);
 });
-test('retired relay commands go to Codex verbatim without bridge side effects', async t => {
+test('retired relay commands go to work backend verbatim without bridge side effects', async t => {
   const config = await fixture(t), inputs = [];
   const route = createRouter(config, {
-    brain: async () => assert.fail('Work must bypass DSH'),
+    brain: async () => assert.fail('Work must bypass chat brain'),
     work: async ({ prompt }) => { inputs.push(prompt); return 'hello'; },
   });
   for (const groupId of ['333333', '999999']) {

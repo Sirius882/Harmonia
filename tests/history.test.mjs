@@ -89,7 +89,7 @@ test('router batches count cleanup across the input and each generated bubble', 
   await writeFile(path.join(root, 'config/PERSONA.md'), 'persona');
   const file = path.join(root, 'runtime/sessions/owner-private.json');
   await writeJson(file, Array.from({ length: 48 }, (_, id) => ({ id, text: `old-${id}`, at: Date.now() - (48 - id) * 1000 })));
-  const route = createRouter({ root, ownerQQ: '111111', brain: 'dsh' }, { brain: async () => ({
+  const route = createRouter({ root, ownerQQ: '111111', brain: 'agy' }, { brain: async () => ({
     reply: true, bubbles: ['first', 'second'], facts: [], todos: [], slang: [], impressions: [],
   }) });
   await route({ channel: 'qq', kind: 'private', userId: '111111', text: 'current' });

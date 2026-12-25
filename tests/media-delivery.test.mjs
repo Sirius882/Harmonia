@@ -20,7 +20,7 @@ async function fixture(t) {
   t.after(() => rm(root, { force: true, recursive: true, maxRetries: 3 }));
   await mkdir(path.join(root, 'config'), { recursive: true });
   await writeFile(path.join(root, 'config/PERSONA.md'), 'fixture');
-  return { ...loadConfig(), root, brain: 'dsh', dshUrl: 'http://127.0.0.1:1', cache: path.join(root, '.cache'), botQQ: '222222', ownerQQ: '111111', ownerWechat: 'owner-wx',
+  return { ...loadConfig(), root, brain: 'agy', cache: path.join(root, '.cache'), botQQ: '222222', ownerQQ: '111111', ownerWechat: 'owner-wx',
     groups: ['333333'], qqUsers: ['444444'], token: 'x'.repeat(64), port: 0, bubbleDelay: 0 };
 }
 function event(config, segments) {
@@ -151,7 +151,7 @@ test('animated intake exposes every frame and timing to the model and reviewer, 
 
 });
 
-test('Codex output is sent as text and roleplay cannot attach local files', async t => {
+test('Owner work output is sent as text and roleplay cannot attach local files', async t => {
   const config = await fixture(t);
   const output = '```harmonia\n{"files":["C:/private.txt"]}\n```';
   const owner = { channel: 'qq', kind: 'private', userId: config.ownerQQ, id: '1', text: '_输出原文', commandText: '_输出原文' };

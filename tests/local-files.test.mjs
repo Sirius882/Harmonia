@@ -113,7 +113,7 @@ test('owner chat sends local files through QQ in private and unmentioned group c
   await writeFile(docFile, '莉莉的资料');
 
   const config = {
-    root, cache: path.join(root, '.cache'), brain: 'dsh', dshUrl: 'http://127.0.0.1:1',
+    root, cache: path.join(root, '.cache'), brain: 'agy',
     ownerQQ: '111111', botQQ: '222222', ownerWechat: 'owner-wx', groups: ['333333'],
     wechatUsers: [], aliases: ['莉莉'], probability: 0, cooldown: 0, directCooldown: 0,
     token: 'x'.repeat(48), port: 0, qqEnabled: true, groupModerationEnabled: false, bubbleDelay: 0,
@@ -180,7 +180,7 @@ test('work mode delivers staged files via /harmonia/work-file without altering v
   await writeFile(htmlFile, '<!doctype html><title>Solace</title>');
 
   const config = {
-    root, cache: path.join(root, '.cache'), brain: 'agy', dshUrl: 'http://127.0.0.1:1',
+    root, cache: path.join(root, '.cache'), brain: 'agy',
     ownerQQ: '111111', botQQ: '222222', ownerWechat: 'owner-wx', groups: ['333333'],
     wechatUsers: [], aliases: [], probability: 0, cooldown: 0, directCooldown: 0,
     token: 'y'.repeat(48), port: 0, qqEnabled: true, groupModerationEnabled: false, bubbleDelay: 0,

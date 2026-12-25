@@ -11,7 +11,7 @@ import { MAX_IMAGE_BYTES } from '../lib/images.mjs';
 import { ALL_HARMONIA_TOOL_NAMES } from '../plugins/agy/tools.mjs';
 import { createMcpTurnRouter } from '../plugins/agy/turn-tools.mjs';
 
-export const AGY_MODEL = 'gemini-helium-low';
+export const AGY_MODEL = 'gemini-4-hydrogen-low';
 export const AGY_WORK_MODEL = 'gemini-helium-high';
 const agentName = 'harmonia-lily';
 const toolPrefix = 'mcp_harmonia_';

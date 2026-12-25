@@ -17,7 +17,7 @@ test('agy runtime is Windows-only and keeps the direct launch', () => {
   assert.deepEqual(launch, { file: 'C:/agy/agy.exe', args: ['--version'], turn: 'E:\\cache\\agy-turn-1' });
 });
 
-test('agyWorkLaunch targets Windows agy directly and models default to helium low/high', () => {
+test('agyWorkLaunch targets Windows agy directly and models default to hydrogen low / helium high', () => {
   const defaultConfig = { root: 'E:\\QQbot\\Harmonia', env: { AGY_BIN: 'C:/agy/agy.exe' } };
   assert.deepEqual(agyWorkLaunch(defaultConfig, ['acp', '--dangerously-skip-permissions']), {
     file: 'C:/agy/agy.exe',
@@ -29,8 +29,8 @@ test('agyWorkLaunch targets Windows agy directly and models default to helium lo
   assert.equal(AGY_WORK_MODEL, 'gemini-helium-high');
   assert.equal(agyWorkModel(defaultConfig), 'gemini-helium-high');
   assert.equal(agyWorkModel(winConfig), 'gemini-helium-xhigh');
-  assert.equal(AGY_MODEL, 'gemini-helium-low');
-  assert.equal(agyModel(defaultConfig), 'gemini-helium-low');
+  assert.equal(AGY_MODEL, 'gemini-4-hydrogen-low');
+  assert.equal(agyModel(defaultConfig), 'gemini-4-hydrogen-low');
   assert.equal(agyModel({ env: { AGY_MODEL: 'gemini-helium-high' } }), 'gemini-helium-high');
 });
 
@@ -227,7 +227,7 @@ createInterface({ input: process.stdin }).on('line', line => {
   if (req.method === 'session/new') {
     const id = 'sess-' + (++seq);
     sessions.set(id, { append: req.params?._meta?.antigravity?.systemPrompt?.append || '' });
-    return out({ jsonrpc: '2.0', id: req.id, result: { sessionId: id, models: { availableModels: [{ modelId: 'gemini-helium-low' }] } } });
+    return out({ jsonrpc: '2.0', id: req.id, result: { sessionId: id, models: { availableModels: [{ modelId: 'gemini-4-hydrogen-low' }] } } });
   }
   if (req.method === 'session/set_model') {
     return out({ jsonrpc: '2.0', id: req.id, result: {} });
@@ -305,7 +305,7 @@ createInterface({ input: process.stdin }).on('line', line => {
   if (req.method === 'session/new') {
     const id = 'sess-' + (++seq);
     sessions.set(id, {});
-    return out({ jsonrpc: '2.0', id: req.id, result: { sessionId: id, models: { availableModels: [{ modelId: 'gemini-helium-low' }] } } });
+    return out({ jsonrpc: '2.0', id: req.id, result: { sessionId: id, models: { availableModels: [{ modelId: 'gemini-4-hydrogen-low' }] } } });
   }
   if (req.method === 'session/set_model') return out({ jsonrpc: '2.0', id: req.id, result: {} });
   if (req.method === 'session/prompt') {

@@ -75,7 +75,7 @@ test('runAuxText cleans temporary image buffers when running via agy', async t =
   assert.equal(leftovers.some(name => name.startsWith('aux-img-')), false);
 });
 
-test('reviewGroup and classifySticker run via Gemini API without DSH when configured', async t => {
+test('reviewGroup and classifySticker run via Gemini API without agy when configured', async t => {
   await mkdir(CACHE, { recursive: true });
   const root = await mkdtemp(path.join(CACHE, 'aux-features-'));
   t.after(() => rm(root, { recursive: true, force: true }));
