@@ -5,10 +5,10 @@
       "repo": "dashdogy/MFG-Unlocker",
       "url": "https://github.com/dashdogy/MFG-Unlocker/releases",
       "last_watch": {
-        "checked_at": "2026-12-23T00:00:00.230000+00:00",
+        "checked_at": "2026-12-27T12:00:04.402000+00:00",
         "release": {
-          "id": "tag:github.com,2008:Repository/1350762381/v1.8.1",
-          "updated_at": "2026-12-22T14:57:34Z"
+          "id": "tag:github.com,2008:Repository/1350762381/v1.8.2",
+          "updated_at": "2026-12-27T05:21:57Z"
         }
       }
     },
@@ -17,10 +17,10 @@
       "repo": "farion1231/cc-switch",
       "url": "https://github.com/farion1231/cc-switch/releases",
       "last_watch": {
-        "checked_at": "2026-12-24T00:00:04.939000+00:00",
+        "checked_at": "2026-12-28T00:00:01.829000+00:00",
         "release": {
-          "id": "tag:github.com,2008:Repository/1031912724/v4.0.61",
-          "updated_at": "2026-12-23T15:16:03Z"
+          "id": "tag:github.com,2008:Repository/1031912724/v4.0.64",
+          "updated_at": "2026-12-27T15:23:05Z"
         }
       }
     },
@@ -29,10 +29,10 @@
       "repo": "Niko1221/Strata",
       "url": "https://github.com/Niko1221/Strata/releases",
       "last_watch": {
-        "checked_at": "2026-12-24T00:00:04.939000+00:00",
+        "checked_at": "2026-12-26T00:00:04.343000+00:00",
         "release": {
-          "id": "tag:github.com,2008:Repository/1385946301/v0.2.41",
-          "updated_at": "2026-12-23T20:07:16Z"
+          "id": "tag:github.com,2008:Repository/1385946301/v0.2.44",
+          "updated_at": "2026-12-25T19:16:59Z"
         }
       }
     },
@@ -41,10 +41,10 @@
       "repo": "openai/codex",
       "url": "https://github.com/openai/codex/releases",
       "last_watch": {
-        "checked_at": "2026-12-24T12:00:03.319000+00:00",
+        "checked_at": "2026-12-28T00:00:01.829000+00:00",
         "release": {
-          "id": "tag:github.com,2008:Repository/965415649/rust-v0.181.0-alpha.15",
-          "updated_at": "2026-12-24T03:38:00Z"
+          "id": "tag:github.com,2008:Repository/965415649/rust-v0.181.0-alpha.32",
+          "updated_at": "2026-12-27T20:29:53Z"
         }
       }
     },
@@ -53,10 +53,10 @@
       "repo": "3zwr1/AMD-NR---OptiScaler",
       "url": "https://github.com/3zwr1/AMD-NR---OptiScaler/releases",
       "last_watch": {
-        "checked_at": "2026-12-21T12:00:03.912000+00:00",
+        "checked_at": "2026-12-26T00:00:04.343000+00:00",
         "release": {
-          "id": "tag:github.com,2008:Repository/1377811021/linux-alpha6.1",
-          "updated_at": "2026-12-19T21:13:38Z"
+          "id": "tag:github.com,2008:Repository/1377811021/linux-alpha6.4",
+          "updated_at": "2026-12-25T23:07:26Z"
         }
       }
     },
@@ -161,10 +161,10 @@
       "repo": "clshortfuse/renodx",
       "url": "https://github.com/clshortfuse/renodx/releases",
       "last_watch": {
-        "checked_at": "2026-11-12T12:56:41.476852+00:00",
+        "checked_at": "2026-12-25T12:00:03.897000+00:00",
         "release": {
           "id": "tag:github.com,2008:Repository/753163587/snapshot",
-          "updated_at": "2026-11-12T05:08:40Z"
+          "updated_at": "2026-12-24T19:19:23Z"
         }
       }
     },
@@ -197,10 +197,10 @@
       "repo": "babalae/better-genshin-impact",
       "url": "https://github.com/babalae/better-genshin-impact/releases",
       "last_watch": {
-        "checked_at": "2026-12-10T00:00:00.559000+00:00",
+        "checked_at": "2026-12-26T00:00:04.343000+00:00",
         "release": {
-          "id": "tag:github.com,2008:Repository/683560668/0.68.0",
-          "updated_at": "2026-12-09T12:27:17Z"
+          "id": "tag:github.com,2008:Repository/683560668/0.69.0",
+          "updated_at": "2026-12-25T16:53:49Z"
         }
       }
     },
