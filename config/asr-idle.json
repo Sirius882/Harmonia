@@ -1,0 +1,13 @@
+{
+  "enabled": true,
+  "maxCpuPercent": 30,
+  "maxRamPercent": 85,
+  "minFreeRamGb": 4.0,
+  "maxGpuPercent": 25,
+  "maxVramPercent": 70,
+  "minFreeVramGb": 4.5,
+  "sampleSeconds": 1.0,
+  "asrConfirmSamples": 2,
+  "bilibotRecheckSeconds": 60,
+  "bilibotConfirmChecks": 2
+}

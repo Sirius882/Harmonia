@@ -139,6 +139,95 @@ test('local ASR adapter preserves entry output, timestamps and failure cleanup',
     stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, PYTHONUTF8: '1', PYTHONPYCACHEPREFIX: path.join(cache, 'pycache'), ASR_TEST_CACHE: cache } });
 });
 
+test('hardware idle checker and BiliBot outing gate enforce idle-only execution', async t => {
+  const cache = await fixture(t);
+  execFileSync('python', ['-B', fileURLToPath(new URL('./test_hardware_idle.py', import.meta.url))], { windowsHide: true, timeout: 20000,
+    stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, PYTHONUTF8: '1', PYTHONPYCACHEPREFIX: path.join(cache, 'pycache') } });
+});
+
+test('bili-watch blocks ASR without downloading when hardware is busy, bypasses for cache and subtitles, and fails closed', async t => {
+  const root = await fixture(t);
+  await mkdir(path.join(root, 'scripts'), { recursive: true });
+  await writeFile(path.join(root, 'scripts/bili-local-asr.py'), '# fixture');
+  const jsonRes = body => new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
+  const fetchNoSub = async url => {
+    if (url.includes('/view?bvid=')) return jsonRes({ code: 0, data: { aid: 1, cid: 2, title: '无字幕视频', duration: 30, pages: [{ page: 1, cid: 2, duration: 30 }] } });
+    if (url.includes('/nav')) return jsonRes({ code: 0, data: { wbi_img: { img_url: 'https://i0.hdslb.com/a.png', sub_url: 'https://i0.hdslb.com/b.png' } } });
+    if (url.includes('/wbi/v2')) return jsonRes({ code: 0, data: { subtitle: { subtitles: [] } } });
+    throw new Error(`Unexpected URL: ${url}`);
+  };
+  let execCalls = 0;
+  let idleChecks = 0;
+  const busyBili = createBiliWatch({ root, cache: root }, {
+    cacheRoot: path.join(root, 'bw-busy'),
+    fetchImpl: fetchNoSub,
+    checkIdle: async () => { idleChecks++; return { idle: false, summary: 'GPU 占用 88.0% > 25%' }; },
+    execImpl: async () => { execCalls++; throw new Error('must not download or run ASR'); },
+  });
+  const blockedAsr = await busyBili.readBili({ command: 'asr', bv: 'BV1444B6pE71' });
+  assert.equal(blockedAsr.ok, false);
+  assert.equal(blockedAsr.asrBlocked, true);
+  assert.match(blockedAsr.text, /硬件资源繁忙/);
+  assert.match(blockedAsr.text, /GPU 占用 88\.0%/);
+  assert.equal(idleChecks, 1);
+  assert.equal(execCalls, 0);
+
+  const blockedInspect = await busyBili.inspectBili('BV1444B6pE71');
+  assert.equal(blockedInspect.source, 'asr_deferred');
+  assert.equal(blockedInspect.asrBlocked, true);
+  assert.equal(execCalls, 0);
+
+  // Fail closed when default hardware_idle.py is missing.
+  const missingChecker = createBiliWatch({ root, cache: root }, {
+    cacheRoot: path.join(root, 'bw-missing'),
+    fetchImpl: fetchNoSub,
+    execImpl: async () => { execCalls++; throw new Error('must not run'); },
+  });
+  const closedRes = await missingChecker.readBili({ command: 'asr', bv: 'BV1444B6pE71' });
+  assert.equal(closedRes.ok, false);
+  assert.equal(closedRes.asrBlocked, true);
+  assert.match(closedRes.text, /无法确认硬件空闲状态/);
+  assert.equal(execCalls, 0);
+
+  // Adapter exit code 2 maps cleanly to asrBlocked.
+  const raceCache = path.join(root, 'bw-race');
+  const raceDir = path.join(raceCache, 'BV1444B6pE71');
+  await mkdir(raceDir, { recursive: true });
+  await writeFile(path.join(raceDir, 'audio-p1.m4a'), 'audio');
+  const raceBili = createBiliWatch({ root, cache: root }, {
+    cacheRoot: raceCache,
+    fetchImpl: fetchNoSub,
+    checkIdle: async () => ({ idle: true, summary: 'idle' }),
+    execImpl: async () => {
+      throw Object.assign(new Error('exit 2'), { code: 2, stderr: '[asr-busy] 硬件繁忙（CPU 91.0% > 30%）\n' });
+    },
+  });
+  const raceRes = await raceBili.readBili({ command: 'asr', bv: 'BV1444B6pE71' });
+  assert.equal(raceRes.ok, false);
+  assert.equal(raceRes.asrBlocked, true);
+  assert.match(raceRes.text, /CPU 91\.0%/);
+
+  // Cached ASR result bypasses hardware idle check entirely.
+  const { createHash } = await import('node:crypto');
+  const adapterBytes = await readFile(path.join(root, 'scripts/bili-local-asr.py'));
+  const mainBytes = await readFile('C:\\1Programmes\\ASR\\main.py');
+  const key = createHash('sha256').update(adapterBytes).update(mainBytes).update('BV1444B6pE71:2').digest('hex').slice(0, 16);
+  const hitCache = path.join(root, 'bw-hit');
+  const hitDir = path.join(hitCache, 'BV1444B6pE71');
+  await mkdir(hitDir, { recursive: true });
+  await writeFile(path.join(hitDir, `asr-p1-${key}.json`), JSON.stringify({ text: '缓存转写', segments: [{ start: 0, end: 2, text: '缓存转写' }] }));
+  let hitChecks = 0;
+  const hitBili = createBiliWatch({ root, cache: root }, {
+    cacheRoot: hitCache,
+    fetchImpl: fetchNoSub,
+    checkIdle: async () => { hitChecks++; return { idle: false, summary: 'busy' }; },
+  });
+  const hitRes = await hitBili.readBili({ command: 'asr', bv: 'BV1444B6pE71' });
+  assert.equal(hitRes.ok, true);
+  assert.match(hitRes.text, /缓存转写/);
+  assert.equal(hitChecks, 0);
+});
+
 test('real video attachments expose eight distinct timed frames through normal image intake without sticker collection', async t => {
   const root = await fixture(t), file = path.join(root, 'clip.mp4');
   await runMediaTool('ffmpeg', ['-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=size=320x180:rate=12:duration=2', '-c:v', 'libx264', '-threads', '2', file]);

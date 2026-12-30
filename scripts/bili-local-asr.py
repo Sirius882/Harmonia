@@ -55,6 +55,14 @@ def transcribe(source, entry=ENTRY):
                 "segments": segments, "vad": {"ok": False, "sec": 0, "n": -1}, "language": "zh"}
 
 
+def _load_idle_module():
+    script_dir = str(Path(__file__).resolve().parent)
+    if script_dir not in sys.path:
+        sys.path.insert(0, script_dir)
+    import hardware_idle
+    return hardware_idle
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("src", nargs="?")
@@ -63,7 +71,30 @@ def main():
     parser.add_argument("--device", default="auto", choices=["auto", "cpu", "cuda"])
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--probe-gpu", action="store_true")
+    parser.add_argument("--idle-config")
+    parser.add_argument("--idle-samples", type=int)
     args = parser.parse_args()
+    if not args.probe_gpu:
+        if not args.src or not Path(args.src).is_file():
+            raise ValueError("Audio input is missing")
+        idle_mod = _load_idle_module()
+        with idle_mod.asr_mutex() as acquired:
+            if not acquired:
+                print("[asr-busy] 另一个本机 ASR 转写任务正在运行，请等待其结束后再试。", file=sys.stderr, flush=True)
+                return 2
+            idle_status = idle_mod.check_idle(
+                args.idle_config,
+                require_gpu=(args.device != "cpu"),
+                samples=args.idle_samples,
+            )
+            if not idle_status["idle"]:
+                print(f"[asr-busy] {idle_status['summary']}", file=sys.stderr, flush=True)
+                return 2
+            return _run_transcribe(args)
+    return _run_transcribe(args)
+
+
+def _run_transcribe(args):
     if args.device == "cpu":
         os.environ["HIP_VISIBLE_DEVICES"] = "-1"
         os.environ["CUDA_VISIBLE_DEVICES"] = "-1"
