@@ -17,10 +17,10 @@
       "repo": "farion1231/cc-switch",
       "url": "https://github.com/farion1231/cc-switch/releases",
       "last_watch": {
-        "checked_at": "2026-12-28T00:00:01.829000+00:00",
+        "checked_at": "2026-12-31T12:00:01.223000+00:00",
         "release": {
-          "id": "tag:github.com,2008:Repository/1031912724/v4.0.64",
-          "updated_at": "2026-12-27T15:23:05Z"
+          "id": "tag:github.com,2008:Repository/1031912724/v4.0.66",
+          "updated_at": "2026-12-31T01:15:17Z"
         }
       }
     },
@@ -29,10 +29,10 @@
       "repo": "Niko1221/Strata",
       "url": "https://github.com/Niko1221/Strata/releases",
       "last_watch": {
-        "checked_at": "2026-12-26T00:00:04.343000+00:00",
+        "checked_at": "2026-12-31T00:00:02.496000+00:00",
         "release": {
-          "id": "tag:github.com,2008:Repository/1385946301/v0.2.44",
-          "updated_at": "2026-12-25T19:16:59Z"
+          "id": "tag:github.com,2008:Repository/1385946301/v0.2.47",
+          "updated_at": "2026-12-30T15:16:12Z"
         }
       }
     },
@@ -41,10 +41,10 @@
       "repo": "openai/codex",
       "url": "https://github.com/openai/codex/releases",
       "last_watch": {
-        "checked_at": "2026-12-28T00:00:01.829000+00:00",
+        "checked_at": "2026-12-29T12:00:02.328000+00:00",
         "release": {
-          "id": "tag:github.com,2008:Repository/965415649/rust-v0.181.0-alpha.32",
-          "updated_at": "2026-12-27T20:29:53Z"
+          "id": "tag:github.com,2008:Repository/965415649/rust-v0.181.0-alpha.34",
+          "updated_at": "2026-12-28T18:03:38Z"
         }
       }
     },
@@ -53,10 +53,10 @@
       "repo": "3zwr1/AMD-NR---OptiScaler",
       "url": "https://github.com/3zwr1/AMD-NR---OptiScaler/releases",
       "last_watch": {
-        "checked_at": "2026-12-26T00:00:04.343000+00:00",
+        "checked_at": "2026-12-31T00:00:02.496000+00:00",
         "release": {
-          "id": "tag:github.com,2008:Repository/1377811021/linux-alpha6.4",
-          "updated_at": "2026-12-25T23:07:26Z"
+          "id": "tag:github.com,2008:Repository/1377811021/v0.3.5.8-Final",
+          "updated_at": "2026-12-30T13:31:22Z"
         }
       }
     },
