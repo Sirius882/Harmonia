@@ -7,7 +7,8 @@ import { connect } from 'node:net';
 import { createInterface } from 'node:readline';
 import { CACHE, ROOT } from '../lib/config.mjs';
 import { MAX_IMAGE_BYTES } from '../lib/images.mjs';
-import { acpPromptBlocks, agyLaunch, agyMcpTimeoutSeconds, agyModel, AGY_MODEL, agyRuntime, agyWorkLaunch, agyWorkModel, AGY_WORK_MODEL, closeAgyPools, createAgyPool, createAgyReadiness, getAgyPool, isAllowedReadFileCall, isAllowedReadImageCall, resolveAcpToolName, runAgyText } from '../brain/agy.mjs';
+import { acpPromptBlocks, agyLaunch, agyMcpTimeoutSeconds, agyModel, AGY_MODEL, agyRuntime, agyWorkLaunch, agyWorkModel, AGY_WORK_MODEL, closeAgyPools, createAgyPool, createAgyReadiness, getAgyPool, isAgyWarningErrorText, isAllowedReadFileCall, isAllowedReadImageCall, resolveAcpToolName, runAgyText } from '../brain/agy.mjs';
+import { brainFailureNotice } from '../lib/delivery.mjs';
 import { createMcpTurnRouter, serveTurnTools } from '../plugins/agy/turn-tools.mjs';
 
 test('agy runtime is Windows-only and keeps the direct launch', () => {
@@ -385,4 +386,64 @@ test('isAllowedReadImageCall permits only registered real image files for read_f
   const schemas = new Set([path.resolve(schemaFile).toLowerCase()]);
   assert.equal(await isAllowedReadFileCall({ name: 'read_file', args: { Path: schemaFile } }, allowed, schemas), true);
   assert.equal(await isAllowedReadFileCall({ name: 'read_file', args: { Path: secretTxt } }, allowed, schemas), false);
+});
+
+test('createAgyPool keeps global USERPROFILE/HOME, isolates --gemini-dir, and blocks warning-prefixed error outputs', async t => {
+  await mkdir(CACHE, { recursive: true });
+  const root = await mkdtemp(path.join(CACHE, 'agy-pool-guard-'));
+  const cache = path.join(root, '.cache');
+  const fakeScript = path.join(root, 'fake-warn-acp.mjs');
+  let seenArgs = [];
+  let seenEnv = null;
+
+  await writeFile(fakeScript, `
+import { createInterface } from 'node:readline';
+let seq = 0;
+const out = obj => process.stdout.write(JSON.stringify(obj) + '\\n');
+createInterface({ input: process.stdin }).on('line', line => {
+  const req = JSON.parse(line);
+  if (req.method === 'initialize') return out({ jsonrpc: '2.0', id: req.id, result: { protocolVersion: 1 } });
+  if (req.method === 'session/new') {
+    return out({ jsonrpc: '2.0', id: req.id, result: { sessionId: 'sess-' + (++seq), models: { availableModels: [{ modelId: ${JSON.stringify(AGY_MODEL)} }] } } });
+  }
+  if (req.method === 'session/set_model') return out({ jsonrpc: '2.0', id: req.id, result: {} });
+  if (req.method === 'session/prompt') {
+    const { sessionId, prompt } = req.params;
+    out({ jsonrpc: '2.0', method: 'session/update', params: { sessionId, update: { sessionUpdate: 'agent_message_chunk', content: { text: prompt[0].text } } } });
+    return out({ jsonrpc: '2.0', id: req.id, result: { stopReason: 'end_turn' } });
+  }
+  if (req.method === 'session/close') return out({ jsonrpc: '2.0', id: req.id, result: {} });
+});
+`);
+
+  const pool = createAgyPool({ root, cache, agyRuntime: 'windows', env: { AGY_BIN: 'fake-agy' } }, {
+    spawnProcess: (_file, args, opts) => {
+      seenArgs = args;
+      seenEnv = opts.env;
+      return spawn(process.execPath, [fakeScript, ...args], opts);
+    },
+  });
+  t.after(async () => {
+    await pool.close();
+    await rm(root, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
+  });
+
+  assert.equal(isAgyWarningErrorText('⚠ Individual quota reached.'), true);
+  assert.equal(isAgyWarningErrorText('  ⚠️ Service temporarily unavailable'), true);
+  assert.equal(isAgyWarningErrorText('正常回复 ⚠ 中间出现符号'), false);
+
+  await assert.rejects(pool.runText({ prompt: '⚠ Individual quota reached. Please upgrade.' }), { code: 'AGY_QUOTA_REACHED' });
+  await assert.rejects(pool.runText({ prompt: '  ⚠️ Upstream error occurred' }), { code: 'AGY_ERROR_OUTPUT' });
+  assert.equal(await pool.runText({ prompt: '你好 ⚠ 这句正常' }), '你好 ⚠ 这句正常');
+
+  assert.equal(seenEnv.USERPROFILE, process.env.USERPROFILE);
+  assert.equal(seenEnv.HOME, process.env.HOME);
+  const geminiFlag = seenArgs.indexOf('--gemini-dir');
+  assert.ok(geminiFlag >= 0 && seenArgs[geminiFlag + 1]);
+  assert.ok(seenArgs[geminiFlag + 1].toLowerCase().startsWith(path.join(cache, 'agy-daemon-').toLowerCase()));
+  await access(path.join(seenArgs[geminiFlag + 1], 'config', 'agents', 'harmonia-lily.md'));
+  await access(path.join(seenArgs[geminiFlag + 1], 'antigravity-cli', 'settings.json'));
+
+  assert.match(brainFailureNotice('AGY_QUOTA_REACHED'), /额度/);
+  assert.match(brainFailureNotice('AGY_ERROR_OUTPUT'), /异常提示/);
 });

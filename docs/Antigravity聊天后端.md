@@ -10,7 +10,7 @@ QQ 与微信的角色聊天、计划提醒、自主醒来、资讯任务以及 B
 
 架构采用双常驻进程加按轮动态注入：
 
-- **聊天／自动化域常驻进程**：启动单个沙箱化的 Windows `agy.exe acp --process-per-session`（静态挂载 `harmonia-lily` 精简 Agent，禁用内置 `read`、`write`、`browser`、`web`、`subagent` 与默认自定义项），将 `USERPROFILE`／`HOME`／`TEMP`／`TMP` 隔离到 `.cache/harmonia/agy-daemon-*`，不修改用户真实的 `.gemini` 配置（登录态通过 Windows 凭据管理器复用）。每轮对话通过 ACP `session/new` 原生注入 `_meta.antigravity.systemPrompt.append`（动态读取 `config/PERSONA.md` 与当轮规则）及本轮授权的 Streamable HTTP MCP 工具（连向宿主 `createMcpTurnRouter`），结束或取消时调用 `session/close` 回收会话 worker。
+- **聊天／自动化域常驻进程**：启动单个沙箱化的 Windows `agy.exe acp --process-per-session`（静态挂载 `harmonia-lily` 精简 Agent，禁用内置 `read`、`write`、`browser`、`web`、`subagent` 与默认自定义项），通过 `--gemini-dir` 将配置与运行数据隔离到 `.cache/harmonia/agy-daemon-*/.gemini`（`TEMP`／`TMP` 指向临时子目录），不覆盖 `USERPROFILE`／`HOME` 也不另存登录态，直接使用当前 Windows 全局 `agy` 登录的 Google 账号。每轮对话通过 ACP `session/new` 原生注入 `_meta.antigravity.systemPrompt.append`（动态读取 `config/PERSONA.md` 与当轮规则）及本轮授权的 Streamable HTTP MCP 工具（连向宿主 `createMcpTurnRouter`），结束或取消时调用 `session/close` 回收会话 worker。若 `agy.exe` 以 `⚠` 开头输出错误提示文本，后端会直接拦截并按异常失败处理（额度提示记为 `AGY_QUOTA_REACHED`，其余记为 `AGY_ERROR_OUTPUT`），不会原样发往群聊或私聊。
 - **工作域常驻进程**：`OWNER` 的 `_任务` 另驻一个无沙箱 `agy.exe acp --process-per-session`（`--dangerously-skip-permissions`），按作用域在 `runtime/agy-work-sessions.json` 持久化 `sessionId` 并通过 `session/resume` 续接。
 - **B 站 AI Bot 原生 MCP 化**：B 站运行时在 `run_tools` 时拉起本地环回回调，由 Harmonia 在单次 `agy acp` 会话内挂载原生 MCP 工具完成检索、读取与站内交互，搜索与 `bili_watch` 媒体读取复用进程内能力。
 

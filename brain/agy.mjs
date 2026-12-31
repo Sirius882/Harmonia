@@ -17,6 +17,10 @@ const agentName = 'harmonia-lily';
 const toolPrefix = 'mcp_harmonia_';
 const IMAGE_EXT_RE = /\.(?:jpe?g|png|webp)$/i;
 
+export function isAgyWarningErrorText(text) {
+  return typeof text === 'string' && text.trimStart().startsWith('⚠');
+}
+
 function normalizeImagePath(filePath) {
   return path.resolve(filePath).toLowerCase();
 }
@@ -425,6 +429,9 @@ class PersistentAcpDaemon {
       const text = state.chunks.join('');
       if (turnFailure) throw turnFailure;
       if (result?.stopReason !== 'end_turn' || !text.trim()) throw failed('AGY_INCOMPLETE');
+      if (isAgyWarningErrorText(text)) {
+        throw failed(/quota/i.test(text) ? 'AGY_QUOTA_REACHED' : 'AGY_ERROR_OUTPUT');
+      }
       return { sessionId, text };
     } catch (error) {
       if (signal?.aborted) throw signal.reason;
@@ -489,8 +496,7 @@ export function createAgyPool(config, { spawnProcess = spawn } = {}) {
     const cache = await realpath(config.cache);
     await cleanupStaleTempDirs(cache);
     const directory = await mkdtemp(path.join(cache, 'agy-daemon-'));
-    const home = path.join(directory, 'home');
-    const gemini = path.join(home, '.gemini');
+    const gemini = path.join(directory, '.gemini');
     const configDir = path.join(gemini, 'config');
     const agents = path.join(configDir, 'agents');
     const settingsDir = path.join(gemini, 'antigravity-cli');
@@ -512,9 +518,10 @@ export function createAgyPool(config, { spawnProcess = spawn } = {}) {
     ]);
 
     const logFile = path.join(directory, 'agy.log');
-    const args = ['acp', '--process-per-session', '--agent', agentName, '--sandbox', '--disable-telemetry', '--include-default-customizations=false', '--log-file', logFile];
+    const args = ['acp', '--process-per-session', '--agent', agentName, '--sandbox', '--disable-telemetry', '--include-default-customizations=false', '--gemini-dir', gemini, '--log-file', logFile];
     const launch = agyLaunch(config, directory, args);
-    const env = { ...process.env, USERPROFILE: home, HOME: home, TEMP: tmp, TMP: tmp, AGY_CLI_DISABLE_AUTO_UPDATE: 'true' };
+    // Keep the real global USERPROFILE/HOME so agy uses the exact same Windows login state as a normal terminal.
+    const env = { ...process.env, TEMP: tmp, TMP: tmp, AGY_CLI_DISABLE_AUTO_UPDATE: 'true' };
 
     const daemon = new PersistentAcpDaemon(config, {
       launch,
