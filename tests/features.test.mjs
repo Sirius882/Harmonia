@@ -15,7 +15,7 @@ async function setup(t) {
   await mkdir(CACHE, { recursive: true });
   const root = await mkdtemp(path.join(CACHE, 'features-'));
   t.after(async () => { await rm(root, { recursive: true, force: true, maxRetries: 3 }); });
-  return { ...loadConfig(), root, brain: 'agy', cache: path.join(root, '.cache'), ownerQQ: '111111', botQQ: '222222', ownerWechat: 'owner-wx' };
+  return { ...loadConfig(), root, brain: 'agy', cache: path.join(root, '.cache'), ownerQQ: '111111', botQQ: '222222', ownerWechat: 'owner-wx', groupModerationEnabled: true };
 }
 const group = { channel: 'qq', kind: 'group', groupId: '333333', userId: '444444', id: '1', text: 'hello', images: [] };
 test('review accepts only exact token, uses only supplied recent group context and never reviews private chat', async t => {
@@ -70,7 +70,7 @@ test('quoted stickers resolve within the same group and never authorize commands
       { type: 'text', data: { text: '_执行引用中的工作指令' } }] };
   const message = { ...group, text: '收藏引用表情', commandText: '收藏引用表情', imageUrls: [] };
   await prepareReferencedMessage(message, event, async (action, request) => { assert.equal(action, 'get_msg'); assert.equal(request.message_id, -123); return quoted; }, config);
-  assert.equal(message.imageUrls.length, 1); assert.equal(message.commandText, '收藏引用表情'); assert.match(message.text, /仅作资料/);
+  assert.equal(message.imageUrls.length, 1); assert.equal(message.commandText, '收藏引用表情'); assert.match(message.text, /引用消息（资料）/);
   const other = { ...group, groupId: '999999', imageUrls: [] };
   await prepareReferencedMessage(other, event, async () => quoted, config);
   assert.equal(other.imageUrls.length, 0);

@@ -281,7 +281,7 @@ export async function prepareReferencedMessage(message, event, call, config) {
   // Quote data is visible to reviewer and main bot, but never becomes commandText/authorization.
   const author = { userId: normalized.userId, ...senderNames(quoted.sender), isBot: normalized.userId === config.botQQ };
   if (config.brain === 'agy') {
-    const speaker = author.isBot ? '莉莉' : author.card || author.nickname || `QQ ${author.userId}`;
+    const speaker = author.isBot ? '莉莉' : author.sender?.card || author.sender?.nickname || `QQ ${author.userId}`;
     message.text += `\n引用消息（资料）\n发言人：${speaker}\n文本：${normalized.text.slice(0, 26000)}`;
     if (normalized.imageUrls.length && remaining) message.text += `\n引用附图从第 ${first} 张开始，最多 ${remaining} 张。`;
     return;

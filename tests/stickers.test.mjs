@@ -85,8 +85,14 @@ test('collects into unified pool across groups and private chats, sends native i
   const suggested = [];
   let chosen;
   const router = createRouter(config, { stickers: manager, brain: async input => {
-    const data = JSON.parse(input.prompt.slice(input.prompt.lastIndexOf('\n\n{') + 2));
-    suggested.push(data.message.stickerCandidates || []);
+    const marker = '表情包候选。合适时可在末尾内部块选一个 stickerId。\n';
+    const start = input.prompt.indexOf(marker);
+    const section = start < 0 ? '' : input.prompt.slice(start + marker.length).split('\n\n')[0];
+    const items = section.split('\n').filter(Boolean).map(line => {
+      const [id, caption] = line.split(' · ');
+      return { id: Number(id), caption };
+    });
+    suggested.push(items);
     return parseReplyJson(`太好了！\n\`\`\`harmonia\n{"stickerId":${chosen}}\n\`\`\``);
   } });
   const status = { completed: 0, failed: 0 };

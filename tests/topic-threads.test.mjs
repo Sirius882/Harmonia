@@ -50,7 +50,7 @@ async function fixture(t, extra = {}) {
 
 test('group topic threads isolate interleaved foot-bath hotpot chatter and images from focus topic recall', async t => {
   const config = await fixture(t);
-  let now = Date.parse('2026-11-27T13:12:00+08:00');
+  let now = Date.now() - 30 * 60000;
   const settings = await createGroupTopicSettings(config);
   const topicManager = createTopicManager(config, { settings, now: () => now });
   t.after(() => topicManager.close());

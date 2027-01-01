@@ -18,12 +18,12 @@ import { registerTimelySearchPlans } from '../lib/timely-search-plans.mjs';
 const owner = { channel: 'qq', kind: 'private', userId: '111111' };
 const guest = { channel: 'qq', kind: 'group', groupId: '333333', userId: '444444' };
 const plan = trigger => ({ action: 'create', title: '会议提醒', prompt: '提前提醒下午三点开会，温柔自然，不必说创建了任务。', trigger });
-async function fixture(t, options = {}) {
+async function fixture(t, { startTime = Date.parse('2026-11-12T05:00:00Z'), ...options } = {}) {
   await mkdir(CACHE, { recursive: true }); const root = await mkdtemp(path.join(CACHE, 'schedules-'));
   t.after(() => rm(root, { recursive: true, force: true, maxRetries: 3 }));
   const config = { root, brain: 'agy', ownerQQ: '111111', ownerWechat: 'owner-wx', botQQ: '222222',
     groups: ['333333', '555555'], qqUsers: [], wechatUsers: ['guest-wx'], cache: path.join(root, '.cache'), token: 'x'.repeat(64), bubbleDelay: 0, port: 0 };
-  let time = Date.parse('2026-11-12T05:00:00Z'); const native = [];
+  let time = startTime; const native = [];
   const settings = { now: () => time, native: async (action, task) => { native.push({ action, task: structuredClone(task) }); return { registered: true }; }, ...options };
   const schedules = await createSchedules(config, settings); t.after(() => schedules.close());
   return { config, schedules, native, settings, advance: seconds => { time += seconds * 1000; }, now: settings.now,
@@ -91,7 +91,7 @@ test('native trigger signals are fixed identities; stale revisions, expiry and r
 
 test('chat message and inactivity events are scope-bound, rate limited and survive transport downtime', async t => {
   let online = false;
-  const f = await fixture(t, { ready: () => online }); f.schedules.bind('chat', guest);
+  const f = await fixture(t, { startTime: Date.now() - 10 * 60000, ready: () => online }); f.schedules.bind('chat', guest);
   await f.call('chat', plan({ kind: 'message' }));
   let calls = 0;
   f.advance(1); await f.schedules.observe({ ...guest, groupId: '555555', id: 'other', at: f.now() });
@@ -126,7 +126,7 @@ test('triggered instructions cannot change mode, invoke owner commands, rewrite 
 });
 
 test('crashed runs and uncertain sends never repeat; permissions are checked again after creation', async t => {
-  const f = await fixture(t); f.schedules.bind('chat', guest);
+  const f = await fixture(t, { startTime: Date.now() - 10 * 60000 }); f.schedules.bind('chat', guest);
   await f.call('chat', plan({ kind: 'message' }));
   f.advance(1); await f.schedules.observe({ ...guest, at: f.now() });
   await f.schedules.tick(async () => 'failed-or-uncertain');
@@ -174,7 +174,7 @@ test('scheduled WeChat replies pin the original allowed contact and use its own 
 });
 
 test('active-task cap, per-conversation dispatch quota and expired reminders cannot be bypassed by recreation', async t => {
-  const f = await fixture(t); let release = f.schedules.bind('creator', guest);
+  const f = await fixture(t, { startTime: Date.now() - 10 * 60000 }); let release = f.schedules.bind('creator', guest);
   for (let i = 0; i < 10; i++) await f.call('creator', { ...plan({ kind: 'message' }), prompt: `task-${i}` });
   release(); release = f.schedules.bind('creator', guest);
   await assert.rejects(f.call('creator', { ...plan({ kind: 'message' }), prompt: 'task-11' }), /上限/);
@@ -219,7 +219,7 @@ test('native signal waits for connection, but expired reminders and stale events
 });
 
 test('real reminder pipeline binds group destination, reviews OWNER output, commits only acknowledged text and never retries', async t => {
-  const f = await fixture(t), sent = [], reviewed = [];
+  const f = await fixture(t, { startTime: Date.now() - 10 * 60000 }), sent = [], reviewed = [];
   const creator = { ...guest, userId: f.config.ownerQQ }; f.schedules.bind('creator', creator);
   const storeFile = path.join(f.config.root, 'runtime/sessions/qq-group-333333.json');
   const deliver = createDelivery(f.config, async () => ({ bubbles: ['会议还有十分钟，要准备出发啦。'] }), { failed: 0, completed: 0 }, {

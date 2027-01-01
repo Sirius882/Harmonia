@@ -45,7 +45,7 @@ test('separate metadata retains explicit bubbles and internal fields without exp
     assert.deepEqual(parsedInline.bubbles, ['盯着我也没糖给你哦。']);
     assert.equal(parsedInline.stickerId, 143);
   }
-  assert.deepEqual(validateReply(parseReplyJson('正文```harmonia\n{"bubbles":["a\n```"]}\n```')).bubbles, ['a\n```']);
+  assert.deepEqual(validateReply(parseReplyJson('正文```harmonia\n{"bubbles":["a\\n```"]}\n```')).bubbles, ['a\n```']);
   assert.throws(() => parseReplyJson('盯着我也没糖给你哦。{"stickerId":143}'), SyntaxError);
   assert.throws(() => validateReply(parseReplyJson('正文\n```harmonia\n{"facts":[123]}\n```')), /Invalid brain response/);
 });

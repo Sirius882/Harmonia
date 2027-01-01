@@ -37,14 +37,14 @@ async function fixture(t, setting, { rejectOutput = false, failHistoryAt, modelU
   }, config);
   const review = (message, _config, _request, history) => {
     assert.equal(config.groupModerationEnabled, true, 'Disabled delivery invoked review');
-    return reviewGroup(message, config, async (_url, { body }) => {
-      const { userId, history, text } = JSON.parse(JSON.parse(body).content[0].text);
+    return reviewGroup(message, config, async options => {
+      const { userId, history, text } = JSON.parse(options.prompt);
       const expected = text === 'history-8' ? historyRows.slice(-7, -1) : historyRows.slice(-7);
       assert.deepEqual(history.map(row => row.text), expected.map(row => row.message));
       const output = userId === 'scheduled-output';
       events.push(output ? 'review-output' : 'review-input');
       if (modelUnavailable) throw new Error('Fixture reviewer unavailable');
-      return { ok: true, json: async () => ({ decision: output && rejectOutput ? 'APPROVE with explanation' : 'APPROVE' }) };
+      return output && rejectOutput ? 'APPROVE with explanation' : 'APPROVE';
     }, history);
   };
   const prompts = [];

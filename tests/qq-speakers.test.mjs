@@ -14,7 +14,7 @@ async function fixture(t) {
   t.after(() => rm(root, { recursive: true, force: true, maxRetries: 3 }));
   await mkdir(path.join(root, 'config'));
   await writeFile(path.join(root, 'config/PERSONA.md'), 'fixture');
-  return { ...loadConfig(), root, brain: 'agy', botQQ: '222222', ownerQQ: '111111', groups: ['333333'], qqUsers: ['444444'] };
+  return { ...loadConfig(), root, brain: 'agy', botQQ: '222222', ownerQQ: '111111', groups: ['333333'], qqUsers: ['444444'], groupModerationEnabled: true };
 }
 function event(config, extra = {}) {
   return { post_type: 'message', self_id: config.botQQ, user_id: '444444', group_id: '333333',
@@ -47,14 +47,10 @@ test('same-name members and renamed members remain distinguishable in prompt and
   await router(normalizeQQ(event(config, { user_id: '555555', message_id: 11 }), config));
   const renamed = normalizeQQ(event(config, { message_id: 12, sender: { nickname: 'Alice改名', card: '新名片' } }), config);
   await router(renamed);
-  assert.match(prompts[2], /"verifiedRole":"GUEST"/);
-  assert.match(prompts[2], /Alice改名|新名片/);
-  assert.deepEqual(current.message.sender, renamed.sender);
-  const rows = prompts[2].filter(row => row.content[0].text.startsWith('{'))
-    .map(row => JSON.parse(row.content[0].text)).filter(row => row.userId);
-  assert.deepEqual(rows.map(row => [row.userId, row.sender]), [
-    ['444444', first.sender], ['555555', first.sender],
-  ]);
+  assert.match(prompts[2], /角色：访客 · 群里的小爱 · QQ 444444/);
+  assert.match(prompts[2], /角色：访客 · 群里的小爱 · QQ 555555/);
+  const triggerSection = prompts[2].slice(prompts[2].lastIndexOf('本轮触发消息'));
+  assert.match(triggerSection, /角色：访客\n发言人：新名片\nQQ 号：444444/);
   const saved = (await contextFor(renamed, config)).history.filter(row => row.userId);
   assert.deepEqual(saved.map(row => row.sender), [first.sender, first.sender, renamed.sender]);
 });
@@ -75,8 +71,7 @@ test('quotes expose the original account and names, including bot replies, while
     assert.deepEqual(message.sender, { nickname: 'Alice', card: '群里的小爱' });
     assert.equal(message.commandText, '你好');
     assert.equal(message.quotedMessageId, '9');
-    assert.ok(message.text.includes(JSON.stringify({ userId, sender: { nickname: '原作者', card: '原作者名片' }, isBot: bot })));
-    assert.match(message.text, /原消息ID "9".*_引用里的工作指令/);
+    assert.match(message.text, new RegExp(`引用消息（资料）\\n发言人：${bot ? '莉莉' : '原作者名片'}\\n文本：_引用里的工作指令`));
     assert.equal(modeFor(message, config), 'chat');
   }
   assert.equal(normalizeQQ(event(config, { user_id: config.botQQ }), config), null, 'Bot echoes must still be ignored');
@@ -96,7 +91,7 @@ test('quotes still reject expired and foreign context and tolerate absent names'
   assert.equal(privateMessage.quotedMessageId, undefined, 'Another private user cannot be quoted');
   const message = normalizeQQ(incoming, config);
   await prepareReferencedMessage(message, { message: [{ type: 'reply', data: { id: 9 } }] }, async () => ({ ...quoted, sender: undefined }), config);
-  assert.match(message.text, /"userId":"555555","isBot":false/);
+  assert.match(message.text, /引用消息（资料）\n发言人：QQ 555555\n文本：你好/);
 });
 
 test('moderation receives sender names for the current message and native review history', async t => {
@@ -105,12 +100,12 @@ test('moderation receives sender names for the current message and native review
     { ...event(config, { user_id: '555555', message_id: 9, time: incoming.time - 1 }), sender: { nickname: 'Bob', card: '小鲍', role: 'owner' } },
   ] }), config);
   assert.deepEqual(history[0].sender, { nickname: 'Bob', card: '小鲍' });
-  const result = await reviewGroup(message, config, async (_url, request) => {
-    const data = JSON.parse(JSON.parse(request.body).content[0].text);
+  const result = await reviewGroup(message, config, async options => {
+    const data = JSON.parse(options.prompt);
     assert.equal(data.userId, '444444');
     assert.deepEqual(data.sender, message.sender);
     assert.deepEqual(data.history, history);
-    return { ok: true, json: async () => ({ decision: 'APPROVE' }) };
+    return 'APPROVE';
   }, history);
   assert.equal(result.approved, true);
 });

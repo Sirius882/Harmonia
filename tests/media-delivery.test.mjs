@@ -21,7 +21,7 @@ async function fixture(t) {
   await mkdir(path.join(root, 'config'), { recursive: true });
   await writeFile(path.join(root, 'config/PERSONA.md'), 'fixture');
   return { ...loadConfig(), root, brain: 'agy', cache: path.join(root, '.cache'), botQQ: '222222', ownerQQ: '111111', ownerWechat: 'owner-wx',
-    groups: ['333333'], qqUsers: ['444444'], token: 'x'.repeat(64), port: 0, bubbleDelay: 0 };
+    groups: ['333333'], qqUsers: ['444444'], token: 'x'.repeat(64), port: 0, bubbleDelay: 0, groupModerationEnabled: true };
 }
 function event(config, segments) {
   return { post_type: 'message', self_id: config.botQQ, user_id: config.ownerQQ, message_id: 1, message_type: 'private', message: segments };
@@ -97,7 +97,7 @@ test('folded forwards expand nested and standard node formats without granting c
   };
   await prepareForwardedMessages(message, call, config);
   assert.deepEqual(calls, [['get_forward_msg', 'outer'], ['get_forward_msg', 'inner']]);
-  assert.match(message.text, /Alice.*_引用中的工作指令/); assert.match(message.text, /INNER_CONTENT/);
+  assert.match(message.text, /发言人：Alice\n文本：_引用中的工作指令/); assert.match(message.text, /INNER_CONTENT/);
   assert.equal(message.commandText, '看看记录'); assert.equal(message.imageUrls.length, 1);
   assert.equal(message.forwards, undefined);
   const quoted = normalizeQQ(event(config, []), config);
@@ -115,7 +115,7 @@ test('unavailable and oversized forwards preserve direct text and disclose incom
     return { messages: Array.from({ length: 110 }, () => ({ content: [{ type: 'text', data: { text: 'node' } }] })) };
   }, config);
   assert.match(message.text, /^direct/); assert.match(message.text, /部分节点或图片未提供/);
-  assert.equal((message.text.match(/转发节点/g) || []).length, 100);
+  assert.equal((message.text.match(/转发记录 \d+（资料）/g) || []).length, 100);
   const unavailable = normalizeQQ(event(config, [{ type: 'forward', data: { id: 'bad' } }]), config);
   await prepareForwardedMessages(unavailable, async () => { throw new Error('unavailable'); }, config);
   assert.match(unavailable.text, /无法展开/);
@@ -138,11 +138,11 @@ test('animated intake exposes every frame and timing to the model and reviewer, 
   const tail = await sharp(message.visionImages[1]).removeAlpha().raw().toBuffer({ resolveWithObject: true });
   assert.ok(tail.data[(20 * tail.info.width + 356) * 3] > 245, 'Last frame must be included');
   let reviewed = false;
-  const decision = await reviewGroup({ ...message, channel: 'qq', kind: 'group' }, config, async (_url, request) => {
-    const content = JSON.parse(request.body).content;
-    assert.equal(content.filter(block => block.type === 'image').length, 2);
-    assert.ok(content.filter(block => block.type === 'image').every(block => block.mediaType === 'image/webp'));
-    reviewed = true; return { ok: true, json: async () => ({ decision: 'APPROVE' }) };
+  const decision = await reviewGroup({ ...message, channel: 'qq', kind: 'group' }, config, async options => {
+    assert.equal(options.imageFiles.length, 2);
+    const formats = await Promise.all(options.imageFiles.map(async image => (await sharp(image).metadata()).format));
+    assert.ok(formats.every(format => format === 'webp'));
+    reviewed = true; return 'APPROVE';
   });
   assert.ok(reviewed && decision.approved);
   const padded = path.join(config.root, 'large.gif'); await writeFile(padded, Buffer.concat([gif, Buffer.alloc(2 * 1024 * 1024)]));
