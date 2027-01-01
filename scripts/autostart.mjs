@@ -1,5 +1,6 @@
 import { spawn } from 'node:child_process';
-import { open, mkdir } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
+import { copyFile, open, mkdir } from 'node:fs/promises';
 import { createConnection } from 'node:net';
 import { setTimeout as delay } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
@@ -41,9 +42,21 @@ async function startHidden(command, args, cwd, name, config, env = {}) {
     return child.pid;
   } finally { await out.close(); await err.close(); }
 }
+export async function loadAutostartState(config, file) {
+  try {
+    const state = await readJson(file, {});
+    if (state && typeof state === 'object' && !Array.isArray(state)) return state;
+  } catch (error) {
+    if (!(error instanceof SyntaxError)) throw error;
+  }
+  await mkdir(config.cache, { recursive: true });
+  await copyFile(file, path.join(config.cache, `autostart-state-corrupt-${randomUUID()}.json`));
+  console.error('[autostart] invalid state preserved in cache; resuming with empty state');
+  return {};
+}
 export async function ensureRunning(config) {
   const stateFile = path.join(config.root, 'runtime/autostart-state.json');
-  const previous = await readJson(stateFile, {});
+  const previous = await loadAutostartState(config, stateFile);
   const state = { checkedAt: new Date().toISOString(), attachment: previous.attachment };
   try {
     const snowRoot = path.join(config.root, 'vendor/snowluma');
